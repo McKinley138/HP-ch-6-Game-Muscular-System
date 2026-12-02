@@ -1,440 +1,1190 @@
-Here is the complete HTML Jeopardy game for Chapter 6: The Muscular System,
-built directly from your PowerPoint notes using the exact format, styling, and
-interactive mechanics of your attached template (with complex graphs and tables
-omitted so every question is clean and easy to read).
-
-Save the code below as an .html file (for example,
-HP_ch_6_Jeopardy_Muscular_System.html) and open it in any web browser to play.
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Human Physiology: Muscular System Mastery</title>
+    <title>Chapter 6: The Muscular System Lab Challenge</title>
     <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --text-color: #2c3e50;
+            --land-color: #d4e157;
+            --water-color: #81d4fa;
+            --special-color: #ffcc80;
+            --accent-blue: #1b4f72;
+            --light-blue: #2980b9;
+            --error-red: #e74c3c;
+            --gold: #d4af37;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a2e;
-            color: #ffffff;
-            margin: 0;
-            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             display: flex;
             flex-direction: column;
             align-items: center;
-            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+            user-select: none;
         }
-        .game-title {
-            color: #ffd700;
-            font-size: 3em;
-            text-align: center;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px #000;
-        }
-        .score-display {
-            font-size: 2em;
-            color: #ffd700;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-        .game-board {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 15px;
-            width: 95vw;
-            max-width: 1400px;
-        }
-        .category {
-            color: white;
-            padding: 15px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 1.1em;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 70px;
-            text-transform: uppercase;
-            border: 3px solid;
-        }
-        .cat-0 { background-color: #2d5a27; border-color: #a2ffb3; } 
-        .cat-1 { background-color: #1b4d3e; border-color: #a2ffb3; } 
-        .cat-2 { background-color: #0f4c81; border-color: #a2ffb3; } 
-        .cat-3 { background-color: #6a206a; border-color: #a2ffb3; } 
-        .cat-4 { background-color: #7a6d00; border-color: #a2ffb3; } 
-        .question-cell {
-            background-color: #2a2a4a; 
-            color: #ffffff;
-            font-size: 2.5em;
-            font-weight: bold;
-            text-align: center;
-            cursor: pointer;
-            border: 2px solid #1a3d1a;
-            border-radius: 15px;
-            height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.3s;
-        }
-        .question-cell:hover { background-color: #1a3d1a; }
-        .question-cell.answered {
-            background-color: #0a1a0a;
-            color: #2a4a2a;
-            cursor: not-allowed;
-            border-color: #111;
-            outline: none;
-        }
-        .modal {
+
+        /* --- OVERLAYS --- */
+        .screen-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #1a1a2e;
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-        }
-        .modal-content {
-            background-color: #0f250f; 
-            padding: 40px;
-            border-radius: 30px;
-            width: 80vw; 
-            height: 85vh;
-            text-align: center;
-            display: flex;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92);
+            color: white;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            border: 4px solid #a2ffb3;
+            z-index: 3000;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
             overflow-y: auto;
         }
-        #questionText {
-            font-size: 1.8vw; 
-            font-weight: bold;
-            margin-bottom: 40px; 
-            line-height: 1.4;
-            color: white;
-            text-shadow: 2px 2px #000;
+
+        #start-screen {
+            display: flex;
+            background: linear-gradient(135deg, #1b4f72, #2e86c1);
         }
-        .eoc-figure {
-            background-color: #e0f2f1;
-            color: #333;
+
+        .name-input {
             padding: 15px;
+            font-size: 1.2rem;
             border-radius: 10px;
-            margin-bottom: 50px; 
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 1.1vw;
-            text-align: left;
-            border: 2px solid #a2ffb3;
-            max-width: 90%;
-        }
-        .fig-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            background: white;
-        }
-        .fig-table td, .fig-table th {
-            border: 1px solid #333;
-            padding: 8px;
+            border: none;
+            margin: 20px;
+            width: 320px;
+            max-width: 85%;
             text-align: center;
+            outline: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
-        .fig-table th { background: #ccc; }
-        .options-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            width: 90%;
-            justify-items: center;
-            margin-top: 20px;
+
+        /* --- CERTIFICATE STYLE --- */
+        #certificate {
+            display: none;
+            background: white;
+            color: #333;
+            width: 820px;
+            max-width: 95%;
+            padding: 35px;
+            border: 15px double var(--gold);
+            border-radius: 10px;
+            box-shadow: 0 0 35px rgba(0,0,0,0.6);
+            position: relative;
+            text-align: center;
+            box-sizing: border-box;
         }
-        .option-btn {
-            background-color: #2a2a4a; 
-            color: #ffffff;
-            border: 3px solid #ffd700;
-            padding: 15px;
-            font-size: 1.4vw;
-            font-weight: bold;
-            cursor: pointer;
+
+        .cert-title {
+            font-family: 'Georgia', serif;
+            font-size: 2.8rem;
+            color: #b8860b;
+            margin-bottom: 8px;
+        }
+
+        .cert-name {
+            font-size: 2.4rem;
+            font-style: italic;
+            border-bottom: 2px solid #333;
+            display: inline-block;
+            margin: 12px 0;
+            padding: 0 40px;
+            font-family: 'Brush Script MT', cursive;
+        }
+
+        .cert-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin: 14px 0;
+        }
+
+        .cert-badge-time {
+            display: inline-block;
+            background: #eaf2f8;
+            border: 2px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 8px 18px;
             border-radius: 20px;
-            transition: 0.2s;
-            width: 100%;
-            text-align: left;
-        }
-        #closeModal {
-            margin-top: 30px;
-            background-color: #660000;
-            color: white;
-            padding: 15px 30px;
-            border: 3px solid white;
-            cursor: pointer;
-            font-size: 1.2em;
+            font-size: 1.25rem;
             font-weight: bold;
+            margin: 10px 0 15px 0;
+        }
+
+        .instruction-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 14px 20px;
+            border-radius: 10px;
+            border: 1px solid #ffeeba;
+            margin-top: 25px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            max-width: 820px;
+        }
+
+        /* --- GAME ELEMENTS --- */
+        #mistake-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 3px solid var(--error-red);
+            color: var(--error-red);
+            padding: 10px 20px;
             border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            z-index: 3000;
+            pointer-events: none;
             display: none;
         }
-        #feedbackText {
-            font-size: 2vw;
-            font-weight: bold;
-            margin-top: 15px;
-            height: 40px; 
-            text-transform: uppercase;
+
+        .orbit-lane {
+            position: absolute; 
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            z-index: 5;
+            pointer-events: none;
         }
-        .final-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: #a2ffb3;
-            color: #000;
-            padding: 15px 25px;
+
+        .main-content {
+            width: 860px;
+            max-width: 95%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            margin-bottom: 260px;
+            display: none;
+        }
+
+        #header {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            width: 100%;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-radius: 0 0 20px 20px;
+            box-sizing: border-box;
+        }
+
+        #header h1 {
+            margin: 0;
+            font-size: 1.65rem;
+            color: var(--accent-blue);
+        }
+
+        .stats {
+            font-size: 1.2rem;
             font-weight: bold;
-            font-size: 1.2em;
+            margin-top: 10px;
+        }
+
+        .section-title {
+            width: 100%;
+            margin: 25px 0 10px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-bottom: 3px solid #ccc;
+            padding-bottom: 5px;
+            text-align: center;
+            color: var(--accent-blue);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .biome-zone {
+            border: 3px dashed #999;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 160px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            padding: 15px;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+        }
+
+        .land { background-color: #f1f8e9; border-color: #8bc34a; }
+        .water { background-color: #e1f5fe; border-color: #03a9f4; }
+        .special { background-color: #fff3e0; border-color: #ff9800; }
+
+        .biome-zone.highlight {
+            transform: scale(1.05);
+            background-color: #fff !important;
+            border-style: solid;
+            box-shadow: 0 0 20px rgba(0,0,0,0.25);
+        }
+
+        .item {
+            width: 205px;
+            box-sizing: border-box;
+            padding: 12px;
+            background: white;
+            border: 2px solid var(--light-blue);
+            border-radius: 10px;
+            text-align: center;
+            cursor: grab;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+            font-size: 0.85rem;
+            line-height: 1.3;
+            font-weight: bold;
+            position: absolute;
+            z-index: 100;
+            pointer-events: auto;
+            touch-action: none;
+            transition: transform 0.1s;
+        }
+
+        .returning {
+            transition: left 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+        }
+
+        .item:active { cursor: grabbing; transform: scale(1.08); }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(8px, -12px); }
+        }
+
+        .floating { animation: float 5.5s ease-in-out infinite; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-9px); }
+            75% { transform: translateX(9px); }
+        }
+
+        .wrong { animation: shake 0.4s ease-in-out; }
+
+        button {
+            padding: 14px 28px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: #27ae60;
+            color: white;
             border: none;
             border-radius: 10px;
-            cursor: pointer;
-            box-shadow: 0 0 15px #a2ffb3;
+            margin-top: 18px;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
         }
-        .final-nav-container { display: flex; gap: 20px; margin-top: 30px; }
-        .nav-btn { background-color: #a2ffb3; color: #000; padding: 10px 20px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
-        .wager-input-group { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-bottom: 20px; }
-        .wager-input { padding: 10px; font-size: 1.2em; width: 120px; text-align: center; border-radius: 5px; border: 2px solid #a2ffb3; background-color: #0a1a0a; color: white; }
-        .wager-input.error { border-color: red; background-color: #400; }
-        .wager-prompt { font-size: 1.5em; font-weight: bold; margin-bottom: 10px; color: #a2ffb3; }
-        .wager-limit { font-size: 1em; margin-bottom: 20px; font-style: italic; color: #ccc; }
+
+        button:hover {
+            background: #219653;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .quiz-opt-btn {
+            background: white;
+            color: #2c3e50;
+            border: 2px solid var(--light-blue);
+            text-align: left;
+            font-weight: 600;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            border-radius: 8px;
+            margin-top: 0;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .quiz-opt-btn:hover {
+            background: #eef5fa;
+            border-color: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+            .item {
+                width: 175px;
+                font-size: 0.80rem;
+                padding: 10px;
+            }
+        }
     </style>
 </head>
 <body>
-    <h1 class="game-title">Human Physiology: Muscular System Mastery</h1>
-    <div class="score-display">Score: $<span id="score">0</span></div>
-    
-    <div class="game-board" id="gameBoard"></div>
-    <button class="final-btn" onclick="startFinalSequence()">Final Jeopardy</button>
-    <div class="modal" id="questionModal">
-        <div class="modal-content">
-            <div id="questionText"></div>
-            <div id="figureArea"></div>
-            <div class="options-grid" id="optionsGrid"></div>
-            <button id="closeModal" onclick="closeModal()">RETURN TO BOARD</button>
-            <div id="feedbackText"></div>
-        </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen-overlay">
+        <h1>💪 Chapter 6: The Muscular System Lab Challenge</h1>
+        <p style="font-size: 1.15rem; max-width: 660px; line-height: 1.5;">
+            Master muscle histology, connective tissue wrappings, sarcomere mechanics, neuromuscular transmission, bioenergetics, oxygen debt, kinesiology, and neuromuscular disorders across 8 senior-level physiology challenges (approx. 25–30 minutes).
+        </p>
+        <p>Please enter your <b style="color: #ffcc80;">First Name and Last Initial</b> (e.g., Jordan M.):</p>
+        <input type="text" id="student-name-input" class="name-input" placeholder="First Name Last Initial" onkeydown="if(event.key==='Enter') beginGame();">
+        <button id="start-btn" onclick="beginGame()">Start Assignment ➔</button>
     </div>
+
+    <div id="mistake-counter">Mistakes: 0 / 5</div>
+
+    <div class="orbit-lane" id="lane-orbit"></div>
+
+    <div class="main-content" id="main-content">
+        <div id="header">
+            <h1 id="level-title">Level 1: Muscle Tissue Types, Wrappings &amp; Attachments</h1>
+            <p id="level-desc">Drag each physiological statement to its matching muscle tissue category.</p>
+            <div class="stats">Progress: <span id="score">0</span> / <span id="total">0</span></div>
+        </div>
+
+        <div id="biomes-area"></div>
+    </div>
+
+    <!-- NEXT LEVEL SCREEN -->
+    <div id="next-level-screen" class="screen-overlay">
+        <h1 id="next-title">🌟 Level Complete!</h1>
+        <div id="next-content" style="max-width: 650px; font-size: 1.15rem; line-height: 1.6;"></div>
+    </div>
+
+    <!-- FAIL SCREEN -->
+    <div id="fail-screen" class="screen-overlay">
+        <h1 style="color: var(--error-red); font-size: 2.5rem;">❌ Level Failed!</h1>
+        <p style="font-size: 1.2rem; max-width: 600px;">You reached the mistake limit for this level. Review Chapter 6 Muscular System physiology carefully and try again!</p>
+        <button onclick="retryCurrentLevel()" style="background: var(--error-red);">Retry This Level 🔄</button>
+    </div>
+
+    <!-- CERTIFICATE SCREEN -->
+    <div id="cert-screen" class="screen-overlay">
+        <div id="certificate">
+            <div class="cert-title">Certificate of Achievement</div>
+            <div class="cert-text">This certifies that</div>
+            <div id="cert-name" class="cert-name">Student Name</div>
+            <div class="cert-text">has successfully completed the<br><b>Chapter 6: The Muscular System Lab Challenge</b><br>demonstrating 12th-grade mastery of Muscle Histology, Sarcomere Mechanics, Neuromuscular Excitation, ATP Bioenergetics, Biomechanics, and Muscular Pathology.</div>
+            
+            <div id="cert-time-badge" class="cert-badge-time">
+                ⏱️ Total Net Time Elapsed: <span id="cert-total-time">0m 0s</span>
+            </div>
+
+            <div id="score-table-placeholder"></div>
+            <div style="margin-top: 15px; font-size: 0.95rem; color: #666;">Date Completed: <span id="cert-date"></span></div>
+        </div>
+        <div class="instruction-box">
+            📸 <b>ACTION REQUIRED:</b> Take a full screenshot of this certificate and upload it to Google Classroom to receive full lab credit!
+        </div>
+        <button onclick="location.reload()" style="background: #1b4f72;">Restart Activity</button>
+    </div>
+
     <script>
-        let currentScore = 0;
-        const gameData = [
-            {
-                category: "Muscle Types & Wrappings 💪",
-                questions: [
-                    { v: 100, q: "Which muscle prefixes both mean 'muscle', and which prefix means 'flesh'?", figure: "", options: [{t:"myo and mys = muscle; sarco = flesh", c:true}, {t:"sarco and mys = muscle; myo = flesh", c:false}, {t:"endo and peri = muscle; epi = flesh", c:false}, {t:"myo and epi = muscle; sarco = bone", c:false}] },
-                    { v: 200, q: "Which type of muscle has spindle-shaped cells, a single nucleus, no striations, and is found mainly in the walls of hollow organs?", figure: "", options: [{t:"Smooth muscle", c:true}, {t:"Skeletal muscle", c:false}, {t:"Cardiac muscle", c:false}, {t:"Voluntary muscle", c:false}] },
-                    { v: 300, q: "Cardiac muscle cells are striated, involuntary, found only in the heart, and are joined to one another at what specialized structure?", figure: "", options: [{t:"Intercalated disc", c:true}, {t:"Synaptic cleft", c:false}, {t:"Aponeurosis", c:false}, {t:"Motor unit", c:false}] },
-                    { v: 400, q: "Which connective tissue wrapping surrounds a fascicle (a bundle of muscle fibers), and which covers the entire skeletal muscle?", figure: "", options: [{t:"Perimysium (fascicle); Epimysium (entire muscle)", c:true}, {t:"Endomysium (fascicle); Fascia (entire muscle)", c:false}, {t:"Epimysium (fascicle); Perimysium (entire muscle)", c:false}, {t:"Fascia (fascicle); Endomysium (entire muscle)", c:false}] },
-                    { v: 500, q: "When epimysium blends into a connective tissue attachment, what do we call a cord-like attachment versus a sheet-like attachment?", figure: "", options: [{t:"Tendon (cord-like); Aponeurosis (sheet-like)", c:true}, {t:"Ligament (cord-like); Fascia (sheet-like)", c:false}, {t:"Aponeurosis (cord-like); Tendon (sheet-like)", c:false}, {t:"Fascia (cord-like); Endomysium (sheet-like)", c:false}] }
+        const levelData = {
+            1: {
+                title: "Level 1: Muscle Tissue Types, Wrappings & Attachments",
+                desc: "Classify each histological feature, connective tissue arrangement, and functional property into its muscle type.",
+                maxMistakes: 5,
+                sectionHeading: "Comparative Muscle Histology & Structure",
+                biomes: [
+                    { id: 'skeletal', name: 'Skeletal Muscle', class: 'land', text: '<b>Skeletal Muscle</b><br>Striated, voluntary, multinucleate &amp; bundled by connective tissue' },
+                    { id: 'smooth', name: 'Smooth Muscle', class: 'water', text: '<b>Smooth Muscle</b><br>Non-striated, involuntary, spindle-shaped &amp; tireless' },
+                    { id: 'cardiac', name: 'Cardiac Muscle', class: 'special', text: '<b>Cardiac Muscle</b><br>Striated, involuntary, intercalated discs &amp; heart-exclusive' }
+                ],
+                items: [
+                    { text: 'Multinucleate fibers with nuclei pressed beneath the sarcolemma', biome: 'skeletal' },
+                    { text: 'Bundled by endomysium, perimysium, epimysium, and outer fascia', biome: 'skeletal' },
+                    { text: 'Blends into cord-like tendons or sheet-like aponeuroses; tires easily', biome: 'skeletal' },
+                    { text: 'Spindle-shaped, uninucleate cells completely lacking visible striations', biome: 'smooth' },
+                    { text: 'Found mainly in walls of hollow organs; slow, sustained, and tireless', biome: 'smooth' },
+                    { text: 'Involuntary contractions operating without conscious neural control', biome: 'smooth' },
+                    { text: 'Striated cells joined end-to-end by specialized intercalated discs', biome: 'cardiac' },
+                    { text: 'Usually contains a single nucleus and maintains a steady pace', biome: 'cardiac' },
+                    { text: 'Found exclusively in the heart; involuntary rhythmic contraction', biome: 'cardiac' }
                 ]
             },
-            {
-                category: "Microscopic Anatomy 🔬",
-                questions: [
-                    { v: 100, q: "What is the specialized plasma membrane of a muscle fiber (muscle cell) called?", figure: "", options: [{t:"Sarcolemma", c:true}, {t:"Sarcoplasmic reticulum", c:false}, {t:"Myofibril", c:false}, {t:"Endomysium", c:false}] },
-                    { v: 200, q: "What is the basic contractile unit of a skeletal muscle fiber?", figure: "", options: [{t:"Sarcomere", c:true}, {t:"Fascicle", c:false}, {t:"Cross bridge", c:false}, {t:"Sarcolemma", c:false}] },
-                    { v: 300, q: "Aligned myofibrils give skeletal muscle distinct banding patterns. Which band is the light band, and which is the dark band?", figure: "", options: [{t:"I band = light; A band = dark", c:true}, {t:"A band = light; I band = dark", c:false}, {t:"Z band = light; M band = dark", c:false}, {t:"H band = light; I band = dark", c:false}] },
-                    { v: 400, q: "In the sarcomere, thick filaments are composed of which protein (which also has ATPase enzymes), and thin filaments are composed of which protein?", figure: "", options: [{t:"Thick = myosin; Thin = actin", c:true}, {t:"Thick = actin; Thin = myosin", c:false}, {t:"Thick = collagen; Thin = elastin", c:false}, {t:"Thick = creatine; Thin = acetylcholine", c:false}] },
-                    { v: 500, q: "Where are the multiple nuclei located inside a skeletal muscle fiber, and what are the extensions on myosin filaments called?", figure: "", options: [{t:"Just beneath the sarcolemma; heads (cross bridges)", c:true}, {t:"In the center of the sarcomere; I bands", c:false}, {t:"Inside the sarcoplasmic reticulum; myofibrils", c:false}, {t:"Outside the endomysium; synaptic clefts", c:false}] }
+            2: {
+                title: "Level 2: Microscopic Anatomy & Neuromuscular Excitation",
+                desc: "Sort each ultrastructural component and excitation mechanism into its correct physiological domain.",
+                maxMistakes: 4,
+                sectionHeading: "Sarcomere Ultrastructure & Nerve-Muscle Coupling",
+                biomes: [
+                    { id: 'sarcomere', name: 'Sarcomere & Myofilaments', class: 'land', text: '<b>Sarcomere &amp; Myofilaments</b><br>Contractile unit, A/I banding &amp; thick/thin proteins' },
+                    { id: 'membrane', name: 'Membranes & Fiber Organelles', class: 'water', text: '<b>Membranes &amp; Fiber Organelles</b><br>Sarcolemma, sarcoplasmic reticulum &amp; myofibrils' },
+                    { id: 'nmj', name: 'Neuromuscular Junction', class: 'special', text: '<b>Neuromuscular Junction (NMJ)</b><br>Motor unit, synaptic cleft, ACh &amp; action potential' }
+                ],
+                items: [
+                    { text: 'Contractile unit whose aligned bundles form light I and dark A bands', biome: 'sarcomere' },
+                    { text: 'Thick myosin filaments bearing ATPase enzymes and cross-bridge heads', biome: 'sarcomere' },
+                    { text: 'Thin actin filaments that overlap myosin and slide during shortening', biome: 'sarcomere' },
+                    { text: 'Sarcolemma: specialized plasma membrane permeable to Na+ on stimulus', biome: 'membrane' },
+                    { text: 'Sarcoplasmic reticulum: specialized smooth ER inside the muscle fiber', biome: 'membrane' },
+                    { text: 'Myofibrils: parallel bundles of myofilaments filling the elongated fiber', biome: 'membrane' },
+                    { text: 'Motor unit: one motor neuron plus all muscle fibers it stimulates', biome: 'nmj' },
+                    { text: 'Synaptic cleft: interstitial-fluid gap separating nerve and muscle', biome: 'nmj' },
+                    { text: 'Acetylcholine triggers Na+ influx to spark an unstoppable action potential', biome: 'nmj' }
                 ]
             },
-            {
-                category: "Nerves & Contraction ⚡",
-                questions: [
-                    { v: 100, q: "Which two special properties of skeletal muscle cells refer to the ability to receive/respond to a stimulus and the ability to shorten?", figure: "", options: [{t:"Irritability and contractility", c:true}, {t:"Elasticity and tone", c:false}, {t:"Excitability and fatigue", c:false}, {t:"Flexion and extension", c:false}] },
-                    { v: 200, q: "What is a 'motor unit', and what fills the gap (synaptic cleft) at the neuromuscular junction?", figure: "", options: [{t:"One neuron + the muscle cells it stimulates; interstitial fluid", c:true}, {t:"One muscle fiber + two bones; synovial fluid", c:false}, {t:"All fibers in a muscle; blood plasma", c:false}, {t:"A tendon and ligament; lactic acid", c:false}] },
-                    { v: 300, q: "Which neurotransmitter stimulates skeletal muscle, and which ion rushes into the cell to generate an action potential?", figure: "", options: [{t:"Acetylcholine; Sodium (Na+)", c:true}, {t:"Dopamine; Potassium (K+)", c:false}, {t:"Adrenaline; Iron (Fe2+)", c:false}, {t:"Serotonin; Chloride (Cl-)", c:false}] },
-                    { v: 400, q: "According to the Sliding Filament Theory, what happens after a nerve activates the muscle fiber?", figure: "", options: [{t:"Myosin heads attach to binding sites on actin and slide past it, shortening the muscle", c:true}, {t:"Actin filaments dissolve so myosin filaments can stretch longer", c:false}, {t:"The sarcolemma shrinks while filaments stay completely still", c:false}, {t:"Sodium pushes myosin heads away from the thin filaments", c:false}] },
-                    { v: 500, q: "Individual muscle fiber contraction is 'all or none.' How does a whole skeletal muscle produce greater force or reach tetanus?", figure: "", options: [{t:"By stimulating more muscle fibers for greater tension, and rapid stimuli for constant contraction (tetanus)", c:true}, {t:"By making individual fibers contract halfway during weak tasks", c:false}, {t:"By switching skeletal muscle into smooth muscle mode", c:false}, {t:"By releasing less acetylcholine for stronger contractions", c:false}] }
+            3: {
+                title: "Level 3: Contraction Mechanics, Movements, Roles & Naming",
+                desc: "Match all 12 physiological principles across the 6 functional zones (scroll smoothly as needed).",
+                maxMistakes: 4,
+                sectionHeading: "Contraction Physiology, Kinesiology & Nomenclature",
+                biomes: [
+                    { id: 'sliding_tone', name: 'Cross-Bridges, Tetanus & Tone', class: 'land', text: '<b>Cross-Bridges, Tetanus &amp; Tone</b><br>Sliding filament cycling, graded force &amp; involuntary tone' },
+                    { id: 'iso_attach', name: 'Isotonic/Isometric & Attachments', class: 'water', text: '<b>Contraction Types &amp; Attachments</b><br>Shortening vs. tension; proximal origin vs. distal insertion' },
+                    { id: 'angular', name: 'Flexion, Extension & Rotation', class: 'special', text: '<b>Angular &amp; Axial Movements</b><br>Joint angle changes and longitudinal-axis rotation' },
+                    { id: 'planes', name: 'Abduction, Adduction & Circumduction', class: 'land', text: '<b>Midline &amp; Cone Movements</b><br>Moving away/toward midline and circular distal motion' },
+                    { id: 'roles', name: 'Functional Muscle Roles', class: 'water', text: '<b>Functional Muscle Roles</b><br>Prime mover, antagonist &amp; stabilizing synergist' },
+                    { id: 'naming', name: 'Skeletal Muscle Naming Criteria', class: 'special', text: '<b>Muscle Naming Criteria</b><br>Direction, size, shape, origins, location &amp; action' }
+                ],
+                items: [
+                    { text: 'Myosin heads bind successive actin sites, sliding filaments to shorten fiber', biome: 'sliding_tone' },
+                    { text: 'Fibers obey all-or-none, but rapid stimuli cause tetanus; partial activity gives tone', biome: 'sliding_tone' },
+                    { text: 'Isotonic shortens muscle via sliding; isometric raises tension without shortening', biome: 'iso_attach' },
+                    { text: 'Origin anchors proximal bone; insertion pulls the movable distal bone', biome: 'iso_attach' },
+                    { text: 'Flexion narrows joint angle; extension reverses flexion to straighten joint', biome: 'angular' },
+                    { text: 'Rotation pivots a bone around its longitudinal axis (e.g., shaking head "no")', biome: 'angular' },
+                    { text: 'Abduction moves a limb away from midline; adduction returns it toward midline', biome: 'planes' },
+                    { text: 'Circumduction keeps proximal end still while distal end traces a cone circle', biome: 'planes' },
+                    { text: 'Prime mover performs major action; antagonist opposes or reverses that action', biome: 'roles' },
+                    { text: 'Synergist aids the prime mover and stabilizes by preventing unwanted rotation', biome: 'roles' },
+                    { text: 'Named by direction (rectus), size (maximus), shape (deltoid), or heads (triceps)', biome: 'naming' },
+                    { text: 'Named by bone site (sterno-, temporalis) or motion (flexor, extensor)', biome: 'naming' }
                 ]
             },
-            {
-                category: "Energy, Fatigue & Movement 🏃",
-                questions: [
-                    { v: 100, q: "Stored ATP in muscles only lasts 4–6 seconds. What high-energy molecule transfers energy to ADP to regenerate ATP for about 20 seconds?", figure: "", options: [{t:"Creatine phosphate (CP)", c:true}, {t:"Lactic acid", c:false}, {t:"Pyruvic acid", c:false}, {t:"Acetylcholine", c:false}] },
-                    { v: 200, q: "Which energy pathway breaks down glucose WITHOUT oxygen, runs fast, requires huge amounts of glucose, and produces lactic acid?", figure: "", options: [{t:"Anaerobic glycolysis", c:true}, {t:"Aerobic respiration", c:false}, {t:"Direct phosphorylation", c:false}, {t:"Isometric contraction", c:false}] },
-                    { v: 300, q: "What is the common cause of muscle fatigue, and why must oxygen be 'repaid' to the tissue afterward?", figure: "", options: [{t:"Oxygen debt; oxygen is required to get rid of accumulated lactic acid", c:true}, {t:"Too much ATP; oxygen breaks down excess myosin", c:false}, {t:"Excess sodium; oxygen flushes out muscle tone", c:false}, {t:"Aerobic respiration; oxygen creates more lactic acid", c:false}] },
-                    { v: 400, q: "What is the difference between an isotonic contraction and an isometric contraction?", figure: "", options: [{t:"Isotonic: myofilaments slide and muscle shortens; Isometric: tension increases but muscle cannot shorten", c:true}, {t:"Isotonic: muscle cannot shorten; Isometric: muscle shortens rapidly", c:false}, {t:"Isotonic: requires no ATP; Isometric: happens only in smooth muscle", c:false}, {t:"Isotonic: occurs only during sleep; Isometric: occurs only during running", c:false}] },
-                    { v: 500, q: "Moving a leg away from the midline is called abduction. What do we call moving it toward the midline, and what is a cone-shaped movement where the distal end moves in a circle?", figure: "", options: [{t:"Adduction and circumduction", c:true}, {t:"Flexion and extension", c:false}, {t:"Rotation and flexion", c:false}, {t:"Extension and rotation", c:false}] }
-                ]
+            4: {
+                title: "Level 4: Lab 6.1 — Neuromuscular Excitation & Graded Force",
+                desc: "Analyze experimental stimulation data at the neuromuscular junction (NMJ) and whole-muscle tension responses.",
+                maxMistakes: 2,
+                isQuiz: true,
+                data: {
+                    table: `
+                        <table style='width:100%; border-collapse:collapse; background:white; color:black; font-family:sans-serif; font-size:0.9rem; border: 2px solid #1b4f72;'>
+                            <tr style='background:#1b4f72; color:white;'>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Experimental Condition</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Motor Units Active &amp; Frequency</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Sarcolemma &amp; Whole-Muscle Response</th>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial 1: Sub-threshold</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>0 motor units; ACh below threshold</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>No action potential; 0 N tension</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial 2: Minimal Stimulus</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>2 motor units; single nerve impulse</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Active fibers contract 100% (all-or-none); light whole-muscle tension</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial 3: Maximal Recruitment</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>All motor units; rapid high-frequency impulses</td>
+                                <td style='border: 1px solid #ccc; padding: 8px; color:#27ae60; font-weight:bold;'>Constant smooth contraction (tetanus); peak whole-muscle tension</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial 4: Receptor Blockade</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Normal nerve impulse; 75% fewer ACh receptors</td>
+                                <td style='border: 1px solid #ccc; padding: 8px; color:#c0392b; font-weight:bold;'>Insufficient Na+ influx; progressive weakness (models Myasthenia Gravis)</td>
+                            </tr>
+                        </table>
+                    `,
+                    questions: [
+                        { q: "In Trial 2, how can a whole skeletal muscle produce a gentle graded force if every stimulated fiber strictly obeys the 'all-or-none' law?", options: ["Only a small fraction of the muscle's fibers are recruited, whereas higher force recruits additional motor units", "Individual muscle fibers contract at 10% capacity when ACh levels are low", "Myosin heads detach halfway along actin so the fiber stops shortening mid-twitch", "Smooth muscle cells mixed inside the skeletal muscle soften the contraction"], correct: 0 },
+                        { q: "What shifts a muscle from isolated twitches to the constant, smooth peak tension seen in Trial 3 (tetanus)?", options: ["Rapid, successive nerve stimuli arrive before the muscle can relax, combined with maximal fiber recruitment", "Sodium ions permanently bind to myosin ATPase enzymes", "The synaptic cleft closes so the nerve physically fuses with the sarcolemma", "Creatine phosphate converts directly into acetylcholine inside the sarcoplasmic reticulum"], correct: 0 },
+                        { q: "In Trial 4 (modeling Myasthenia Gravis), nerve impulses and ACh release are normal. Why does a shortage of ACh receptors on the sarcolemma still weaken contraction?", options: ["Fewer ACh receptors open fewer Na+ entry pathways, failing to generate normal action potentials across muscle fibers", "ACh receptors are the contractile filaments that pull on bone insertions", "Without ACh receptors, mitochondria cannot break down glucose aerobically", "Shortage of ACh receptors converts tendons into flat aponeuroses"], correct: 0 },
+                        { q: "Why is it critical that the interstitial fluid of the synaptic cleft separates the motor neuron from the sarcolemma rather than having direct electrical fusion?", options: ["Chemical transmission via acetylcholine allows controlled, unidirectional triggering of Na+ permeability and action potentials", "Fluid prevents myosin heads from sliding out of the neuron into the bone", "The gap stores creatine phosphate needed for 20-second sprints", "Direct contact would turn voluntary skeletal muscle into involuntary smooth muscle"], correct: 0 },
+                        { q: "If a toxin blocks Na+ channels on the sarcolemma immediately after Trial 2 begins, why does an already-initiated action potential still complete its contraction?", options: ["Because once sodium rushes in and generates an action potential, that contraction event cannot be stopped mid-cycle", "Because potassium replaces sodium inside the thick myosin filaments", "Because skeletal muscle contracts without any nerve stimulus when toxins are present", "Because the sarcoplasmic reticulum pumps Na+ directly into the synaptic cleft"], correct: 0 }
+                    ]
+                }
             },
-            {
-                category: "Roles, Naming & Disorders 🩺",
-                questions: [
-                    { v: 100, q: "In body movement, what do we call the muscle with major responsibility for a movement versus the muscle that opposes or reverses it?", figure: "", options: [{t:"Prime mover and antagonist", c:true}, {t:"Synergist and origin", c:false}, {t:"Antagonist and insertion", c:false}, {t:"Origin and synergist", c:false}] },
-                    { v: 200, q: "Skeletal muscles are often named by direction, size, or shape. What do the terms 'rectus', 'maximus', and 'deltoid' tell you?", figure: "", options: [{t:"Straight fibers, largest size, and triangular shape", c:true}, {t:"Curved fibers, smallest size, and circular shape", c:false}, {t:"Three heads, attached to sternum, and flexes a bone", c:false}, {t:"Located on temple, fast action, and smooth texture", c:false}] },
-                    { v: 300, q: "Why is the 'triceps' muscle named triceps, and how is a 'flexor' or 'extensor' muscle named?", figure: "", options: [{t:"Triceps = three origins (heads); flexor/extensor = named for its action", c:true}, {t:"Triceps = triangular shape; flexor/extensor = named for its bone location", c:false}, {t:"Triceps = three insertions; flexor/extensor = named for fiber direction", c:false}, {t:"Triceps = third largest; flexor/extensor = named for relative size", c:false}] },
-                    { v: 400, q: "In inherited Muscular Dystrophy (like Duchenne MD), muscles appear enlarged due to fat and connective tissue while fibers atrophy. What is specifically lacking in Duchenne MD?", figure: "", options: [{t:"A protein needed to maintain the sarcolemma", c:true}, {t:"Acetylcholine receptors at the neuromuscular junction", c:false}, {t:"Myosin heads inside the sarcomere", c:false}, {t:"Creatine phosphate in the mitochondria", c:false}] },
-                    { v: 500, q: "Which muscular disorder causes progressive muscle weakness due to a shortage of acetylcholine receptors?", figure: "", options: [{t:"Myasthenia Gravis", c:true}, {t:"Duchenne Muscular Dystrophy", c:false}, {t:"Tetanus", c:false}, {t:"Oxygen debt", c:false}] }
-                ]
-            }
-        ];
-
-        function initBoard() {
-            const board = document.getElementById('gameBoard');
-            if (!board) return;
-            
-            board.innerHTML = ''; // Clear board
-            // Create Category Headers
-            gameData.forEach((cat, index) => {
-                const div = document.createElement('div');
-                div.className = `category cat-${index}`;
-                div.textContent = cat.category;
-                board.appendChild(div);
-            });
-            // Create Question Cells
-            for (let i = 0; i < 5; i++) {
-                gameData.forEach((cat) => {
-                    const qData = cat.questions[i];
-                    const div = document.createElement('div');
-                    div.className = 'question-cell';
-                    div.textContent = `$${qData.v}`;
-                    div.onclick = () => openQuestion(qData, div);
-                    board.appendChild(div);
-                });
-            }
-        }
-
-        function openQuestion(data, element) {
-            if (element.classList.contains('answered')) return;
-            document.getElementById('questionText').textContent = data.q;
-            document.getElementById('feedbackText').textContent = ""; 
-            document.getElementById('figureArea').innerHTML = data.figure;
-            const grid = document.getElementById('optionsGrid');
-            grid.innerHTML = '';
-            
-            const shuffled = [...data.options].sort(() => Math.random() - 0.5);
-            shuffled.forEach(optObj => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.textContent = optObj.t;
-                btn.isCorrect = optObj.c; 
-                btn.onclick = () => {
-                    const allBtns = document.querySelectorAll('.option-btn');
-                    allBtns.forEach(b => b.style.pointerEvents = 'none');
-                    allBtns.forEach(b => {
-                        if (b.isCorrect === true) {
-                            b.style.backgroundColor = "#006400"; 
-                            b.style.borderColor = "#00FF00";
-                            b.style.color = "white";
-                            b.style.boxShadow = "0 0 30px #00FF00";
-                        }
-                    });
-                    const feedback = document.getElementById('feedbackText');
-                    if (btn.isCorrect === true) {
-                        currentScore += data.v;
-                        feedback.textContent = `Correct! +$${data.v}`;
-                        feedback.style.color = "#00FF00";
-                    } else {
-                        btn.style.backgroundColor = "#8B0000";
-                        btn.style.borderColor = "#FF0000";
-                        btn.style.color = "white";
-                        currentScore -= data.v;
-                        feedback.textContent = `Incorrect! -$${data.v}`;
-                        feedback.style.color = "#FF0000";
-                    }
-                    document.getElementById('score').textContent = currentScore;
-                    element.classList.add('answered');
-                    document.getElementById('closeModal').style.display = 'block';
-                };
-                grid.appendChild(btn);
-            });
-            document.getElementById('questionModal').style.display = 'flex';
-            document.getElementById('closeModal').style.display = 'none';
-        }
-
-        function closeModal() { document.getElementById('questionModal').style.display = 'none'; }
-
-        let finalStep = 1;
-        function startFinalSequence() { finalStep = 1; showFinalPage(); }
-
-        function showFinalPage() {
-            const modal = document.getElementById('questionModal');
-            const text = document.getElementById('questionText');
-            const grid = document.getElementById('optionsGrid');
-            const feedback = document.getElementById('feedbackText');
-            const figArea = document.getElementById('figureArea');
-            
-            modal.style.display = 'flex';
-            grid.innerHTML = '';
-            figArea.innerHTML = '';
-            feedback.textContent = '';
-            document.getElementById('closeModal').style.display = 'none';
-
-            if (finalStep === 1) {
-                let maxWager = Math.max(0, currentScore);
-                text.textContent = "FINAL JEOPARDY: WAGER PHASE";
-                grid.innerHTML = `
-                    <div class="wager-prompt">How much do you want to wager?</div>
-                    <div class="wager-limit">Max allowed: $${maxWager} (Current Score: $${currentScore})</div>
-                    <div class="wager-input-group">
-                        <label>Team 1 Wager:</label>
-                        <input type="number" id="wager1" class="wager-input" value="0" oninput="validateWager(this)">
-                        <label>Team 2 Wager:</label>
-                        <input type="number" id="wager2" class="wager-input" value="0" oninput="validateWager(this)">
-                    </div>
-                    <div class="final-nav-container">
-                        <button class="nav-btn" onclick="closeModal()">BACK TO BOARD</button>
-                        <button class="nav-btn" onclick="nextFinalStep()">VIEW QUESTION ></button>
-                    </div>
-                `;
-            } else if (finalStep === 2) {
-                text.textContent = "FINAL QUESTION: Explain the four steps/pathways skeletal muscles use to get energy during intense exercise (from the first few seconds to prolonged activity), why muscle fatigue happens, and four benefits of regular exercise on skeletal muscles.";
-                grid.innerHTML = `<div class="final-nav-container"><button class="nav-btn" onclick="prevFinalStep()">< PREVIOUS</button><button class="nav-btn" onclick="nextFinalStep()">REVEAL ANALYSIS ></button></div>`;
-            } else if (finalStep === 3) {
-                text.textContent = "FINAL ANALYSIS";
-                grid.innerHTML = `<div style="font-size: 1.4vw; color: #a2ffb3; margin-bottom: 20px; text-align: left; line-height: 1.6;"><b style="color: white;">Analysis:</b> Muscles first use stored ATP (4–6 seconds), then direct phosphorylation from creatine phosphate (about 20 seconds), followed by fast anaerobic glycolysis (producing lactic acid without oxygen), and finally aerobic respiration in the mitochondria using continuous oxygen. Muscle fatigue occurs mainly from oxygen debt—accumulated lactic acid increasing acidity plus a lack of ATP—requiring oxygen afterward to clear the lactic acid. Regular exercise increases muscle size, strength, efficiency, and fatigue resistance.</div><div class="final-nav-container"><button class="nav-btn" onclick="prevFinalStep()">< PREVIOUS</button><button class="nav-btn" onclick="closeModal()">EXIT GAME</button></div>`;
-            }
-        }
-
-        function validateWager(input) { 
-            let maxWager = Math.max(0, currentScore);
-            let val = parseInt(input.value);
-            if (isNaN(val) || val < 0 || val > maxWager) input.classList.add('error'); else input.classList.remove('error'); 
-        }
-
-        function nextFinalStep() {
-            if (finalStep === 1) {
-                let maxWager = Math.max(0, currentScore);
-                const w1 = document.getElementById('wager1');
-                const w2 = document.getElementById('wager2');
-                let v1 = parseInt(w1.value);
-                let v2 = parseInt(w2.value);
-                if (isNaN(v1) || isNaN(v2) || v1 < 0 || v2 < 0 || v1 > maxWager || v2 > maxWager) { 
-                    alert("Wagers must be between $0 and $" + maxWager + "!"); 
-                    return; 
+            5: {
+                title: "Level 5: Bioenergetics Lab — ATP Pathways & Oxygen Debt",
+                desc: "Evaluate metabolic kinetics during maximal sprinting versus endurance exercise, muscle fatigue, and oxygen debt repayment.",
+                maxMistakes: 2,
+                isQuiz: true,
+                data: {
+                    table: `
+                        <table style='width:100%; border-collapse:collapse; background:white; color:black; font-family:sans-serif; font-size:0.89rem; border: 2px solid #1b4f72;'>
+                            <tr style='background:#1b4f72; color:white;'>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>ATP Pathway</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Cellular Site &amp; O₂ Need</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Speed &amp; Duration</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Products &amp; Fatigue Impact</th>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>1. Stored ATP</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Myosin ATPase; No O₂ needed immediately</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Instant; lasts <b>4–6 seconds</b></td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>ADP + energy; depleted rapidly</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>2. Direct Phosphorylation (CP)</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Cytoplasm; No O₂ required</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Very fast; exhausted in <b>~20 seconds</b></td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Transfers energy from CP to ADP → ATP</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>3. Anaerobic Glycolysis</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Cytoplasm; <b>No O₂</b></td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Fast, inefficient; consumes huge glucose</td>
+                                <td style='border: 1px solid #ccc; padding: 8px; color:#c0392b; font-weight:bold;'>Pyruvic acid → <b>Lactic acid</b> (causes fatigue)</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>4. Aerobic Respiration</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'><b>Mitochondria</b>; Continuous O₂ required</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Slower pathway; sustained endurance</td>
+                                <td style='border: 1px solid #ccc; padding: 8px; color:#27ae60; font-weight:bold;'>CO₂ + H₂O + high ATP yield</td>
+                            </tr>
+                        </table>
+                    `,
+                    questions: [
+                        { q: "A 100-meter sprinter completes an all-out dash in 11 seconds without breathing deeply until after the finish line. Which two energy pathways powered almost the entire race in sequence?", options: ["Stored ATP (first 4–6 seconds), followed immediately by direct phosphorylation using creatine phosphate (CP)", "Aerobic respiration in mitochondria first, followed by stored ATP at the finish line", "Anaerobic glycolysis for the first 2 seconds, followed by oxygen debt repayment mid-sprint", "Direct phosphorylation for 10 minutes, followed by lactic acid synthesis"], correct: 0 },
+                        { q: "During a brutal 400-meter sprint (~50 seconds), CP reserves run out around 20 seconds and O2 delivery lags behind demand. Why does relying heavily on anaerobic glycolysis quickly limit performance?", options: ["It requires huge amounts of glucose for low efficiency and accumulates lactic acid, raising acidity and causing fatigue", "It occurs inside mitochondria and consumes all the cell's actin filaments", "It produces carbon dioxide and water so slowly that the sarcolemma freezes", "It converts ADP back into creatine phosphate faster than myosin can bind actin"], correct: 0 },
+                        { q: "After stopping intense exercise, an athlete pants heavily for several minutes. According to Chapter 6 physiology, what is the primary purpose of repaying this 'oxygen debt'?", options: ["Oxygen is required by tissues to break down and clear accumulated lactic acid and restore ATP reserves", "Oxygen directly binds to actin filaments to stretch contracted sarcomeres back out", "Oxygen converts skeletal muscle fibers into tireless smooth muscle cells", "Oxygen dissolves excess sodium ions trapped inside the neuromuscular junction"], correct: 0 },
+                        { q: "Which combination of factors directly explains why a fatigued skeletal muscle becomes physically unable to contract?", options: ["Increasing acidity from accumulated lactic acid paired with a lack of available ATP", "Excessive creatine phosphate buildup paired with hyperactive acetylcholine receptors", "Over-abundance of oxygen in mitochondria paired with excess muscle tone", "Thick myosin filaments dissolving into smooth endoplasmic reticulum"], correct: 0 },
+                        { q: "When an athlete performs regular endurance and strength training over several months, what four adaptations occur in skeletal muscle?", options: ["Increased muscle size, strength, efficiency, and greater resistance to fatigue", "Conversion of skeletal fibers into intercalated cardiac fibers with fewer nuclei", "Permanent loss of muscle tone and replacement of tendons with fascia", "Elimination of aerobic respiration so muscles rely solely on anaerobic glycolysis"], correct: 0 }
+                    ]
+                }
+            },
+            6: {
+                title: "Level 6: Kinesiology Lab — Contraction Types & Joint Biomechanics",
+                desc: "Classify real biomechanical lab trials by contraction mechanics, joint movement terminology, and muscle team roles.",
+                maxMistakes: 2,
+                isQuiz: true,
+                data: {
+                    table: `
+                        <table style='width:100%; border-collapse:collapse; background:white; color:black; font-family:sans-serif; font-size:0.89rem; border: 2px solid #1b4f72;'>
+                            <tr style='background:#1b4f72; color:white;'>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Kinesiology Trial</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Observable Mechanics</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Muscle Length vs. Tension</th>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial A: Dumbbell Curl Up</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Forearm moves toward shoulder; radius/ulna pulled toward humerus</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Biceps shortens; myofilaments slide past each other</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial B: Immovable Wall Push</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Arms braced against concrete wall; elbows held stationary</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Muscle tension rises sharply; muscle unable to shorten</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial C: Side Leg Sweep &amp; Circle</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Leg lifted away from midline, then foot traces a wide circle</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Hip stays fixed as cone apex while distal foot circles</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Trial D: Quiet Sitting Posture</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Body upright and relaxed; no limb displacement</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Small rotating groups of fibers contract involuntarily</td>
+                            </tr>
+                        </table>
+                    `,
+                    questions: [
+                        { q: "Contrast the biomechanical classification of Trial A versus Trial B.", options: ["Trial A is an isotonic contraction (myofilaments slide and muscle shortens); Trial B is an isometric contraction (tension rises without shortening)", "Trial A is isometric; Trial B is isotonic because tension increases", "Both are isotonic because ATP is burned during both trials", "Trial A uses involuntary smooth muscle; Trial B uses skeletal muscle"], correct: 0 },
+                        { q: "During Trial A (elbow flexion), which functional role does the biceps brachii play, which role does the triceps brachii play, and which bone attachment moves?", options: ["Biceps = prime mover; Triceps = antagonist; the distal insertion moves toward the proximal origin", "Biceps = antagonist; Triceps = prime mover; the proximal origin moves toward the distal insertion", "Biceps = synergist; Triceps = prime mover; neither bone moves", "Biceps = prime mover; Triceps = synergist; both origin and insertion shorten equally"], correct: 0 },
+                        { q: "How does a synergist muscle assist a prime mover like the biceps or pectoralis major during complex joint actions?", options: ["It aids the prime mover in producing the movement and helps prevent unwanted rotation", "It reverses the movement completely to bring the bone back to anatomical position", "It converts isometric tension into oxygen debt during resting posture", "It anchors the epimysium directly to smooth muscle inside hollow organs"], correct: 0 },
+                        { q: "Which two ordinary body movements occur sequentially in Trial C?", options: ["Abduction (moving leg away from midline) followed by circumduction (cone-shaped circular motion of the distal end)", "Adduction followed by rotation along the longitudinal axis", "Extension followed by flexion at the ankle joint", "Circumduction followed by isometric fixation"], correct: 0 },
+                        { q: "In Trial D, how does the body maintain firm muscle tone and posture without exhausting the muscle?", options: ["Different fibers contract at different times under involuntary control, even in an otherwise relaxed muscle", "Every fiber stays locked in maximal tetanus using anaerobic glycolysis", "Smooth muscle inside tendons holds the skeleton upright without ATP", "Joints fuse via aponeuroses whenever the body sits still"], correct: 0 }
+                    ]
+                }
+            },
+            7: {
+                title: "Level 7: Molecular Sarcomere & Pathology Diagnostics",
+                desc: "Diagnose molecular breakdowns across the sarcomere, sarcolemma, and neuromuscular junction.",
+                maxMistakes: 1,
+                isQuiz: true,
+                data: {
+                    table: `
+                        <table style='width:100%; border-collapse:collapse; background:white; color:black; font-family:sans-serif; font-size:0.89rem; border: 2px solid #1b4f72;'>
+                            <tr style='background:#1b4f72; color:white;'>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Molecular / Clinical Target</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Normal Function</th>
+                                <th style='border: 1px solid #ccc; padding: 8px;'>Pathological or Experimental Disruption</th>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Myosin ATPase &amp; Cross Bridges</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Breaks down ATP to power cross-bridge attachment, sliding, and reset</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Zero ATP post-mortem or ATPase inhibition stalls cross-bridge cycling</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Duchenne Muscular Dystrophy (DMD)</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Sarcolemma-maintaining protein preserves fiber integrity</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Inherited lack of sarcolemma protein; fibers degenerate and atrophy</td>
+                            </tr>
+                            <tr>
+                                <td style='border: 1px solid #ccc; padding: 8px; font-weight:bold;'>Myasthenia Gravis (MG)</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Dense ACh receptors on sarcolemma detect motor neuron signals</td>
+                                <td style='border: 1px solid #ccc; padding: 8px;'>Progressive weakness caused by a shortage of ACh receptors</td>
+                            </tr>
+                        </table>
+                    `,
+                    questions: [
+                        { q: "Why do skeletal muscles lock into rigid stiffness (rigor mortis) shortly after death when cellular ATP production ceases?", options: ["ATP is required to power myosin ATPase cross-bridge cycling and release myosin heads from actin binding sites", "Without ATP, acetylcholine floods the synaptic cleft continuously for days", "Zero ATP causes actin filaments to turn into rigid bone tissue", "Lack of ATP converts smooth muscle into striated skeletal muscle"], correct: 0 },
+                        { q: "In Duchenne Muscular Dystrophy (DMD), why can affected muscles paradoxically appear enlarged even as the patient loses strength?", options: ["Muscle volume increases due to accumulated fat and connective tissue while the actual muscle fibers degenerate and atrophy", "Individual sarcomeres double in length and pull bones apart", "Excessive aerobic respiration swells the mitochondria to ten times normal size", "Muscles grow extra tendons and aponeuroses around the epimysium"], correct: 0 },
+                        { q: "Which structural flaw specifically causes fiber degeneration in Duchenne Muscular Dystrophy?", options: ["Lacking a key protein required to maintain the integrity of the sarcolemma", "A complete absence of intercalated discs between skeletal fibers", "An inability to synthesize pyruvic acid from glucose", "Blocked sodium channels inside the motor neuron's cell body"], correct: 0 },
+                        { q: "Suppose a lab drug selectively disables the ATPase enzymes on myosin heads while leaving ACh release and Na+ action potentials intact. What happens when a nerve impulse arrives?", options: ["An action potential travels across the sarcolemma, but myosin cross bridges cannot hydrolyze ATP to pull actin filaments", "Sodium cannot enter the sarcolemma, preventing any action potential", "Muscle fibers shorten twice as fast using creatine phosphate directly", "The muscle converts from voluntary control to involuntary cardiac rhythm"], correct: 0 },
+                        { q: "Why does cardiac muscle maintain a steady lifelong pace without fatiguing like skeletal muscle?", options: ["Cardiac muscle is specialized for steady involuntary pacing with continuous aerobic energy, whereas skeletal muscle is built for great force and tires easily", "Cardiac muscle contains no actin or myosin filaments", "Cardiac muscle relies on anaerobic glycolysis and stores 10 hours of ATP", "Cardiac muscle lacks a sarcolemma so sodium enters continuously without stimulation"], correct: 0 }
+                    ]
+                }
+            },
+            8: {
+                title: "Level 8: Capstone Diagnostics — Clinical & Exercise Synthesis",
+                desc: "Solve three senior-level clinical and kinesiology dossiers integrating every concept from Chapter 6.",
+                maxMistakes: 1,
+                isQuiz: true,
+                data: {
+                    table: `
+                        <div style='background:white; color:black; padding:16px; border:2px solid #1b4f72; font-family:sans-serif; font-size:0.92rem; border-radius:8px; text-align:left;'>
+                            <b style='font-size:1.1rem; color:#1b4f72;'>Senior Physiology Case Dossiers (Chapter 6)</b>
+                            <ul style='margin: 8px 0; padding-left: 20px; line-height: 1.55;'>
+                                <li><b>Case 1 (Endurance Runner):</b> At mile 22 of a marathon, a runner sprints up a steep hill; her quadriceps burn, fatigue rapidly, and fail to shorten despite maximal effort.</li>
+                                <li><b>Case 2 (Pediatric Clinic):</b> A 6-year-old boy shows progressive weakness and enlarged calves; biopsy confirms fiber atrophy masked by excess fat and connective tissue.</li>
+                                <li><b>Case 3 (Neurology Clinic):</b> An adult develops drooping eyelids and jaw fatigue during chewing; symptoms improve with a drug that keeps acetylcholine active longer in the synaptic cleft.</li>
+                            </ul>
+                        </div>
+                    `,
+                    questions: [
+                        { q: "In Case 1, as the runner forces an uphill sprint past aerobic capacity, which biochemical combination directly causes her quadriceps to fatigue and lose contractile ability?", options: ["Oxygen debt leads to accumulated lactic acid (increasing acidity) alongside depleted ATP", "Excessive creatine phosphate locks myosin heads inside the dark I band", "Her quadriceps convert from isotonic to involuntary smooth muscle", "Surplus oxygen inside mitochondria halts glucose breakdown"], correct: 0 },
+                        { q: "In Case 2, what is the most likely diagnosis, and why is it classified as an inherited disorder of the sarcolemma?", options: ["Duchenne Muscular Dystrophy; an inherited lack of a protein needed to maintain the sarcolemma causes fibers to degenerate", "Myasthenia Gravis; inherited antibodies destroy acetylcholine in the synaptic cleft", "Tetanus; inherited rapid nerve impulses lock the sarcomeres permanently", "Isometric hypertrophy; exercise caused connective tissue wrappings to thicken"], correct: 0 },
+                        { q: "In Case 3 (Myasthenia Gravis), why does prolonging the lifespan of acetylcholine in the synaptic cleft temporarily improve muscle strength?", options: ["More lingering ACh increases the chance of stimulating the reduced number of ACh receptors to open Na+ channels and trigger action potentials", "Extra ACh directly supplies phosphate energy to ADP in place of creatine phosphate", "ACh repairs the damaged sarcolemma-stabilizing protein inside muscle fibers", "ACh converts thin actin filaments into thick myosin cross bridges"], correct: 0 },
+                        { q: "A histology student examines two unknown slides: Slide X shows non-striated, spindle-shaped uninucleate cells; Slide Y shows striated, branching cells joined at intercalated discs. Which pair of organs matches X and Y?", options: ["Slide X = stomach/hollow organ wall (smooth muscle); Slide Y = heart wall (cardiac muscle)", "Slide X = biceps brachii (skeletal muscle); Slide Y = esophagus (smooth muscle)", "Slide X = heart wall (cardiac muscle); Slide Y = diaphragm (skeletal muscle)", "Slide X = tendon (dense connective tissue); Slide Y = quadriceps (skeletal muscle)"], correct: 0 },
+                        { q: "A physical therapist instructs a patient to hold a leg straight out to the side against resistance without moving (10 seconds), then rotate the head side-to-side ('no'). Identify the contraction type and movement.", options: ["Isometric contraction (tension without shortening) followed by rotation around the longitudinal axis", "Isotonic contraction followed by circumduction", "Tetanic abduction followed by flexion and extension", "Isometric adduction followed by aponeurotic flexion"], correct: 0 }
+                    ]
                 }
             }
-            if (finalStep < 3) { finalStep++; showFinalPage(); } 
+        };
+
+        let levelScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+        let levelTrials = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+        let levelTimes = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+        let completedLevels = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false };
+        let studentName = "";
+        let currentLevel = 1;
+        let score = 0;
+        let mistakes = 0;
+        let currentMaxMistakes = 5;
+        let activeItem = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        let scrollInterval = null;
+        let levelStartTime = 0;
+        let gameStartTime = 0;
+
+        function formatTimeMinutes(totalSecs) {
+            const m = Math.floor(totalSecs / 60);
+            const s = totalSecs % 60;
+            return `${m}m ${s}s`;
         }
 
-        function prevFinalStep() { if (finalStep > 1) { finalStep--; showFinalPage(); } }
+        function beginGame() {
+            const input = document.getElementById('student-name-input');
+            const val = input ? input.value.trim() : "";
+            if (val === "") {
+                alert("Please enter your First Name and Last Initial to begin the lab challenge!");
+                if (input) input.focus();
+                return;
+            }
+            studentName = val;
+            gameStartTime = Date.now();
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'flex';
+            document.getElementById('mistake-counter').style.display = 'block';
+            startLevel(1);
+        }
 
-        // Initialize the board on load
-        window.onload = initBoard;
+        function retryCurrentLevel() {
+            document.getElementById('fail-screen').style.display = 'none';
+            document.querySelectorAll('.item').forEach(item => item.remove());
+            startLevel(currentLevel);
+        }
+
+        function startLevel(lvl) {
+            document.getElementById('next-level-screen').style.display = 'none';
+            document.getElementById('fail-screen').style.display = 'none';
+            
+            currentLevel = lvl;
+            score = 0;
+            mistakes = 0;
+            currentMaxMistakes = levelData[lvl].maxMistakes;
+            levelTrials[lvl]++;
+            levelStartTime = Date.now();
+            
+            document.getElementById('mistake-counter').innerText = `Mistakes: 0 / ${currentMaxMistakes}`;
+            document.getElementById('level-title').innerText = levelData[lvl].title;
+            document.getElementById('level-desc').innerHTML = levelData[lvl].desc;
+            document.getElementById('score').innerText = "0";
+            document.getElementById('total').innerText = levelData[lvl].isQuiz ? levelData[lvl].data.questions.length : levelData[lvl].items.length;
+
+            document.getElementById('biomes-area').innerHTML = "";
+            document.getElementById('lane-orbit').innerHTML = "";
+            document.querySelectorAll('.item').forEach(item => item.remove());
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (levelData[lvl].isQuiz) {
+                renderQuiz(lvl);
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'grid-container';
+            levelData[lvl].biomes.forEach(b => {
+                const zone = document.createElement('div');
+                zone.className = `biome-zone ${b.class}`;
+                zone.dataset.biome = b.id;
+                zone.innerHTML = b.text;
+                grid.appendChild(zone);
+            });
+            
+            const title = document.createElement('div');
+            title.className = 'section-title';
+            title.innerText = levelData[lvl].sectionHeading;
+            
+            document.getElementById('biomes-area').appendChild(title);
+            document.getElementById('biomes-area').appendChild(grid);
+
+            const shuffledItems = shuffle([...levelData[lvl].items]);
+            spawnItems(shuffledItems);
+        }
+
+        function renderQuiz(lvl) {
+            const area = document.getElementById('biomes-area');
+            const quizData = levelData[lvl].data;
+            
+            const container = document.createElement('div');
+            container.style.width = '100%';
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+            container.style.alignItems = 'center';
+            container.style.marginTop = '25px';
+
+            const tableDiv = document.createElement('div');
+            tableDiv.style.width = '100%';
+            tableDiv.style.marginBottom = '35px';
+            tableDiv.innerHTML = quizData.table;
+            container.appendChild(tableDiv);
+
+            const qDiv = document.createElement('div');
+            qDiv.id = 'quiz-question-container';
+            qDiv.style.textAlign = 'center';
+            qDiv.style.width = '100%';
+            container.appendChild(qDiv);
+
+            area.appendChild(container);
+            showQuestion(lvl, 0);
+        }
+
+        function showQuestion(lvl, qIdx) {
+            const qContainer = document.getElementById('quiz-question-container');
+            const qData = levelData[lvl].data.questions[qIdx];
+            
+            const optionsWithIndices = qData.options.map((opt, i) => ({ text: opt, index: i }));
+            const shuffledOptions = shuffle([...optionsWithIndices]);
+            
+            qContainer.innerHTML = `
+                <div style="font-size:1.35rem; font-weight:bold; margin-bottom:18px; color:var(--accent-blue);">
+                    Question ${qIdx + 1} of ${levelData[lvl].data.questions.length}: ${qData.q}
+                </div>
+                <div class="grid-container" style="grid-template-columns: repeat(2, 1fr); gap: 14px;">
+                    ${shuffledOptions.map(optObj => `
+                        <button class="quiz-opt-btn" onclick="checkQuizAnswer(${lvl}, ${qIdx}, ${optObj.index})">
+                            ${optObj.text}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkQuizAnswer(lvl, qIdx, selectedIdx) {
+            const qData = levelData[lvl].data.questions[qIdx];
+            if (selectedIdx === qData.correct) {
+                score++;
+                document.getElementById('score').innerText = score;
+                if (qIdx + 1 < levelData[lvl].data.questions.length) {
+                    showQuestion(lvl, qIdx + 1);
+                } else {
+                    levelScores[lvl] = score;
+                    levelTimes[lvl] = Math.floor((Date.now() - levelStartTime) / 1000);
+                    completedLevels[lvl] = true;
+                    handleLevelCompletion();
+                }
+            } else {
+                mistakes++;
+                document.getElementById('mistake-counter').innerText = `Mistakes: ${mistakes} / ${currentMaxMistakes}`;
+                if (mistakes >= currentMaxMistakes) {
+                    document.getElementById('fail-screen').style.display = 'flex';
+                } else {
+                    alert("Incorrect choice! Review the physiological data carefully and try again.");
+                }
+            }
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function spawnItems(items) {
+            const lane = document.getElementById('lane-orbit');
+            const spacing = items.length > 9 ? 118 : 135;
+            items.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'item floating';
+                el.innerText = item.text;
+                el.dataset.biome = item.biome;
+                const side = index % 2 === 0 ? 'left' : 'right';
+                const startY = side === 'left' ? 100 : 140;
+                const targetY = startY + (Math.floor(index / 2) * spacing);
+                
+                if (side === 'left') { 
+                    el.style.left = '20px'; 
+                    el.style.right = 'auto'; 
+                } else { 
+                    el.style.right = '20px'; 
+                    el.style.left = 'auto'; 
+                }
+                
+                el.dataset.homeSide = side;
+                el.dataset.homeY = targetY;
+                el.style.top = targetY + 'px';
+                el.style.animationDelay = (Math.random() * 4) + 's';
+
+                const grabHandler = (clientX, clientY, pageX, pageY) => {
+                    if (el.parentElement && el.parentElement.classList.contains('biome-zone')) return;
+                    activeItem = el;
+                    el.classList.remove('floating', 'returning');
+                    const rect = el.getBoundingClientRect();
+                    offsetX = clientX - rect.left;
+                    offsetY = clientY - rect.top;
+                    document.body.appendChild(el);
+                    el.style.right = 'auto';
+                    el.style.left = (pageX - offsetX) + 'px';
+                    el.style.top = (pageY - offsetY) + 'px';
+                    el.style.zIndex = 2000;
+                };
+
+                el.addEventListener('mousedown', (e) => {
+                    grabHandler(e.clientX, e.clientY, e.pageX, e.pageY);
+                });
+
+                el.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) {
+                        const t = e.touches[0];
+                        grabHandler(t.clientX, t.clientY, t.pageX, t.pageY);
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+
+                lane.appendChild(el);
+            });
+        }
+
+        const moveHandler = (clientX, clientY, pageX, pageY) => {
+            if (!activeItem) return;
+            activeItem.style.left = (pageX - offsetX) + 'px';
+            activeItem.style.top = (pageY - offsetY) + 'px';
+            
+            const scrollThreshold = 90; 
+            const scrollSpeed = 12;
+            if (clientY < scrollThreshold) {
+                if (!scrollInterval) scrollInterval = setInterval(() => window.scrollBy(0, -scrollSpeed), 16);
+            } else if (clientY > window.innerHeight - scrollThreshold) {
+                if (!scrollInterval) scrollInterval = setInterval(() => window.scrollBy(0, scrollSpeed), 16);
+            } else { 
+                clearInterval(scrollInterval); 
+                scrollInterval = null; 
+            }
+
+            document.querySelectorAll('.biome-zone').forEach(zone => {
+                const rect = zone.getBoundingClientRect();
+                if (clientX > rect.left && clientX < rect.right && clientY > rect.top && clientY < rect.bottom) {
+                    zone.classList.add('highlight');
+                } else { 
+                    zone.classList.remove('highlight'); 
+                }
+            });
+        };
+
+        window.addEventListener('mousemove', (e) => {
+            moveHandler(e.clientX, e.clientY, e.pageX, e.pageY);
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (activeItem && e.touches.length === 1) {
+                const t = e.touches[0];
+                moveHandler(t.clientX, t.clientY, t.pageX, t.pageY);
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        const dropHandler = (clientX, clientY) => {
+            if (!activeItem) return;
+            const item = activeItem;
+            activeItem = null;
+            clearInterval(scrollInterval);
+            scrollInterval = null;
+            item.style.pointerEvents = 'none';
+
+            document.querySelectorAll('.biome-zone').forEach(z => z.classList.remove('highlight'));
+
+            const elementBelow = document.elementFromPoint(clientX, clientY);
+            const zone = elementBelow ? elementBelow.closest('.biome-zone') : null;
+
+            if (zone) {
+                if (zone.dataset.biome === item.dataset.biome) {
+                    score++;
+                    document.getElementById('score').innerText = score;
+                    item.style.position = 'static';
+                    item.style.margin = '6px';
+                    item.style.left = 'auto'; 
+                    item.style.right = 'auto'; 
+                    item.style.top = 'auto';
+                    item.classList.remove('floating', 'returning');
+                    item.style.animation = 'none'; 
+                    item.style.cursor = 'default'; 
+                    item.style.pointerEvents = 'auto';
+                    zone.appendChild(item);
+
+                    if (score === levelData[currentLevel].items.length) {
+                        levelScores[currentLevel] = score;
+                        levelTimes[currentLevel] = Math.floor((Date.now() - levelStartTime) / 1000);
+                        completedLevels[currentLevel] = true;
+                        handleLevelCompletion();
+                    }
+                } else {
+                    mistakes++;
+                    document.getElementById('mistake-counter').innerText = `Mistakes: ${mistakes} / ${currentMaxMistakes}`;
+                    if (mistakes >= currentMaxMistakes) { 
+                        document.getElementById('fail-screen').style.display = 'flex'; 
+                        return; 
+                    }
+                    item.classList.add('wrong');
+                    setTimeout(() => {
+                        item.classList.remove('wrong'); 
+                        item.classList.add('returning');
+                        const side = item.dataset.homeSide;
+                        if (side === 'left') { 
+                            item.style.right = 'auto'; 
+                            item.style.left = '20px'; 
+                        } else { 
+                            item.style.left = 'auto'; 
+                            item.style.right = '20px'; 
+                        }
+                        item.style.top = item.dataset.homeY + 'px';
+                        setTimeout(() => { 
+                            item.classList.remove('returning'); 
+                            document.getElementById('lane-orbit').appendChild(item); 
+                            item.style.pointerEvents = 'auto'; 
+                        }, 500);
+                    }, 400);
+                }
+            } else {
+                item.classList.add('returning');
+                const side = item.dataset.homeSide;
+                if (side === 'left') { 
+                    item.style.right = 'auto'; 
+                    item.style.left = '20px'; 
+                } else { 
+                    item.style.left = 'auto'; 
+                    item.style.right = '20px'; 
+                }
+                item.style.top = item.dataset.homeY + 'px';
+                setTimeout(() => { 
+                    item.classList.remove('returning'); 
+                    document.getElementById('lane-orbit').appendChild(item); 
+                    item.style.pointerEvents = 'auto'; 
+                }, 500);
+            }
+        };
+
+        window.addEventListener('mouseup', (e) => {
+            dropHandler(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length > 0) {
+                const t = e.changedTouches[0];
+                dropHandler(t.clientX, t.clientY);
+            }
+        });
+
+        function handleLevelCompletion() {
+            const nextScreen = document.getElementById('next-level-screen');
+            const nextTitle = document.getElementById('next-title');
+            const nextContent = document.getElementById('next-content');
+
+            if (currentLevel === 1) {
+                nextTitle.innerText = "🌟 Level 1 Complete!";
+                nextContent.innerHTML = `
+                    <p>Excellent work! You distinguished skeletal, smooth, and cardiac muscle histology and connective tissue wrappings.</p>
+                    <p>Next: Sort the sarcomere filaments, fiber membranes, and neuromuscular junction events.</p>
+                    <p><b style="color: #ffcc80;">Warning: Level 2 allows only 4 mistakes!</b></p>
+                    <button onclick="startLevel(2)">Start Level 2 ➡️</button>
+                `;
+            } else if (currentLevel === 2) {
+                nextTitle.innerText = "🌟 Level 2 Complete!";
+                nextContent.innerHTML = `
+                    <p>Great job! You mastered sarcomere banding, myosin/actin ultrastructure, and ACh/Na⁺ signaling.</p>
+                    <p>Next: Classify 12 mechanics, movement types, muscle roles, and naming criteria across 6 zones.</p>
+                    <p><b style="color: #ffcc80;">Warning: Level 3 allows only 4 mistakes!</b></p>
+                    <button onclick="startLevel(3)">Start Level 3 ➡️</button>
+                `;
+            } else if (currentLevel === 3) {
+                nextTitle.innerText = "🌟 Level 3 Complete!";
+                nextContent.innerHTML = `
+                    <p>Outstanding! You organized sliding filament mechanics, kinesiology, and muscle nomenclature.</p>
+                    <p>Next: Analyze Lab 6.1 excitation-contraction data, motor unit recruitment, tetanus, and receptor blockade.</p>
+                    <p><b style="color: #ffcc80;">Warning: Level 4 allows only 2 mistakes!</b></p>
+                    <button onclick="startLevel(4)">Start Level 4 ➡️</button>
+                `;
+            } else if (currentLevel === 4) {
+                nextTitle.innerText = "🌟 Level 4 Complete!";
+                nextContent.innerHTML = `
+                    <p>Electrophysiology solved! You explained all-or-none fibers, graded tension, and ACh receptor deficits.</p>
+                    <p>Next: Evaluate ATP bioenergetics (stored ATP, creatine phosphate, glycolysis, aerobic respiration) and oxygen debt.</p>
+                    <p><b style="color: #ffcc80;">Warning: Level 5 allows only 2 mistakes!</b></p>
+                    <button onclick="startLevel(5)">Start Level 5 ➡️</button>
+                `;
+            } else if (currentLevel === 5) {
+                nextTitle.innerText = "🌟 Level 5 Complete!";
+                nextContent.innerHTML = `
+                    <p>Great bioenergetics analysis! You traced energy transitions from 4-second bursts to lactic acid fatigue.</p>
+                    <p>Next: Interpret Kinesiology Lab trials on isotonic vs. isometric contractions, muscle tone, and joint mechanics.</p>
+                    <p><b style="color: #ffcc80;">Warning: Level 6 allows only 2 mistakes!</b></p>
+                    <button onclick="startLevel(6)">Start Level 6 ➡️</button>
+                `;
+            } else if (currentLevel === 6) {
+                nextTitle.innerText = "🌟 Level 6 Complete!";
+                nextContent.innerHTML = `
+                    <p>Biomechanics mastered! You connected prime movers, synergists, muscle tone, and joint movements.</p>
+                    <p>Next: Diagnose molecular breakdowns in myosin ATPase kinetics, Duchenne Muscular Dystrophy, and Myasthenia Gravis.</p>
+                    <p><b style="color: #ffcc80;">Warning: Level 7 allows ONLY ONE mistake!</b></p>
+                    <button onclick="startLevel(7)">Start Level 7 ➡️</button>
+                `;
+            } else if (currentLevel === 7) {
+                nextTitle.innerText = "🌟 Level 7 Complete!";
+                nextContent.innerHTML = `
+                    <p>Molecular pathology solved! You pinpointed sarcolemma, receptor, and ATPase failure points.</p>
+                    <p>Final Level: Solve three 12th-grade clinical and exercise physiology case dossiers.</p>
+                    <p><b style="color: #ffcc80;">Warning: Level 8 allows ONLY ONE mistake!</b></p>
+                    <button onclick="startLevel(8)">Start Level 8 ➡️</button>
+                `;
+            } else {
+                showCertificate();
+                return;
+            }
+            nextScreen.style.display = 'flex';
+        }
+
+        function showCertificate() {
+            const allDone = Object.values(completedLevels).every(val => val === true);
+            if (!allDone) {
+                alert("Access Denied: You must complete all 8 levels to earn your certificate!");
+                startLevel(1);
+                return;
+            }
+
+            const totalElapsedSecs = Math.max(1, Math.floor((Date.now() - gameStartTime) / 1000));
+            const formattedTotalTime = formatTimeMinutes(totalElapsedSecs);
+
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('mistake-counter').style.display = 'none';
+            document.getElementById('cert-screen').style.display = 'flex';
+            document.getElementById('certificate').style.display = 'block';
+            document.getElementById('cert-name').innerText = studentName;
+            document.getElementById('cert-date').innerText = new Date().toLocaleDateString();
+            document.getElementById('cert-total-time').innerText = formattedTotalTime;
+
+            let totalPossible = 0;
+            let totalEarned = 0;
+            let totalTrialsSum = 0;
+
+            for (let lvl in levelData) {
+                totalPossible += levelData[lvl].isQuiz ? levelData[lvl].data.questions.length : levelData[lvl].items.length;
+                totalEarned += levelScores[lvl] || 0;
+                totalTrialsSum += levelTrials[lvl] || 1;
+            }
+            const percentage = Math.round((totalEarned / totalPossible) * 100);
+
+            let tableHtml = `
+                <div style="margin: 15px 0; color: #444;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.98rem; margin-bottom: 12px;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #b8860b;">
+                                <th style="padding: 7px; text-align: left;">Level Topic</th>
+                                <th style="padding: 7px; text-align: center;">Score</th>
+                                <th style="padding: 7px; text-align: center;">Trials</th>
+                                <th style="padding: 7px; text-align: center;">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            for (let i = 1; i <= 8; i++) {
+                const possible = levelData[i].isQuiz ? levelData[i].data.questions.length : levelData[i].items.length;
+                tableHtml += `
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 6px; text-align: left;">Level ${i}: ${levelData[i].title.split(':')[1] || levelData[i].title}</td>
+                        <td style="padding: 6px; text-align: center; font-weight: bold;">${levelScores[i]}/${possible}</td>
+                        <td style="padding: 6px; text-align: center;">${levelTrials[i]}</td>
+                        <td style="padding: 6px; text-align: center;">${levelTimes[i]}s</td>
+                    </tr>
+                `;
+            }
+            tableHtml += `
+                        <tr style="border-top: 2px solid #b8860b; font-weight: bold; background: #fafafa;">
+                            <td style="padding: 7px; text-align: left;">Cumulative Summary</td>
+                            <td style="padding: 7px; text-align: center; color: var(--accent-blue);">${totalEarned}/${totalPossible}</td>
+                            <td style="padding: 7px; text-align: center;">${totalTrialsSum} attempts</td>
+                            <td style="padding: 7px; text-align: center; color: var(--accent-blue);">${formattedTotalTime}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size: 1.7rem; font-weight: bold; color: #b8860b; margin-bottom: 12px;">
+                    Overall Mastery Score: ${percentage}%
+                </div>
+            `;
+
+            document.getElementById('score-table-placeholder').innerHTML = tableHtml;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.onclick = beginGame;
+            }
+        });
     </script>
 </body>
 </html>
-
-What's Included:
-
-  - 5 Categories ($100–$500 each, 25 questions total):
-    1.  Muscle Types & Wrappings (prefixes, smooth vs. cardiac vs. skeletal,
-        endomysium/perimysium/epimysium, tendons vs. aponeuroses)
-    2.  Microscopic Anatomy (sarcolemma, sarcomere, A/I bands, actin & myosin,
-        cross bridges & nuclei)
-    3.  Nerves & Contraction (irritability/contractility, motor units,
-        acetylcholine & Na+, Sliding Filament Theory, all-or-none vs. tetanus)
-    4.  Energy, Fatigue & Movement (ATP, creatine phosphate, anaerobic
-        glycolysis, oxygen debt, isotonic vs. isometric, body movements)
-    5.  Roles, Naming & Disorders (prime mover/antagonist, muscle naming rules,
-        Muscular Dystrophy / Duchenne MD, Myasthenia Gravis)
-  - Final Jeopardy: Wager phase, open-ended synthesis question on muscle energy
-    pathways/fatigue/exercise benefits, and a full answer analysis screen.
