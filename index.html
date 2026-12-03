@@ -15,6 +15,7 @@
             --light-blue: #2980b9;
             --error-red: #e74c3c;
             --gold: #d4af37;
+            --success-green: #27ae60;
         }
 
         html, body {
@@ -153,28 +154,27 @@
         }
 
         .orbit-lane {
-            position: absolute; 
+            position: absolute;
             top: 0;
-            width: 100%; 
-            height: 100%; 
+            width: 100%;
+            height: 100%;
             z-index: 5;
             pointer-events: none;
         }
 
         .main-content {
-            width: 860px;
-            max-width: 95%;
-            display: flex;
+            width: 920px;
+            max-width: 96%;
+            display: none;
             flex-direction: column;
             align-items: center;
             z-index: 10;
-            margin-bottom: 260px;
-            display: none;
+            margin-bottom: 180px;
         }
 
         #header {
             text-align: center;
-            padding: 20px;
+            padding: 18px 20px;
             background: white;
             width: 100%;
             box-shadow: 0 2px 12px rgba(0,0,0,0.1);
@@ -187,20 +187,20 @@
 
         #header h1 {
             margin: 0;
-            font-size: 1.65rem;
+            font-size: 1.6rem;
             color: var(--accent-blue);
         }
 
         .stats {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: bold;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         .section-title {
             width: 100%;
-            margin: 25px 0 10px 0;
-            font-size: 1.5rem;
+            margin: 22px 0 10px 0;
+            font-size: 1.4rem;
             font-weight: bold;
             border-bottom: 3px solid #ccc;
             padding-bottom: 5px;
@@ -228,7 +228,7 @@
             text-align: center;
             font-weight: bold;
             font-size: 1rem;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             padding: 15px;
             background-color: white;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
@@ -240,12 +240,12 @@
         .special { background-color: #fff3e0; border-color: #ff9800; }
 
         .biome-zone.highlight {
-            transform: scale(1.05);
             background-color: #fff !important;
             border-style: solid;
             box-shadow: 0 0 20px rgba(0,0,0,0.25);
         }
 
+        /* Static draggable items (no floating animation) */
         .item {
             width: 205px;
             box-sizing: border-box;
@@ -263,35 +263,26 @@
             z-index: 100;
             pointer-events: auto;
             touch-action: none;
-            transition: transform 0.1s;
         }
 
         .returning {
-            transition: left 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
-                        right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
-                        top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            transition: left 0.4s ease-out, right 0.4s ease-out, top 0.4s ease-out !important;
         }
 
-        .item:active { cursor: grabbing; transform: scale(1.08); }
-
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0); }
-            50% { transform: translate(8px, -12px); }
-        }
-
-        .floating { animation: float 5.5s ease-in-out infinite; }
+        .item:active { cursor: grabbing; }
 
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-9px); }
-            75% { transform: translateX(9px); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
         }
 
-        .wrong { animation: shake 0.4s ease-in-out; }
+        .wrong { animation: shake 0.35s ease-in-out; }
 
+        /* All buttons completely static (no translateY / movement on hover or active) */
         button {
             padding: 14px 28px;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
             background: #27ae60;
@@ -299,17 +290,12 @@
             border: none;
             border-radius: 10px;
             margin-top: 18px;
-            transition: background 0.2s, transform 0.1s;
+            transition: background 0.15s, border-color 0.15s;
             box-shadow: 0 4px 8px rgba(0,0,0,0.15);
         }
 
         button:hover {
             background: #219653;
-            transform: translateY(-2px);
-        }
-
-        button:active {
-            transform: translateY(0);
         }
 
         .quiz-opt-btn {
@@ -329,7 +315,418 @@
         .quiz-opt-btn:hover {
             background: #eef5fa;
             border-color: var(--accent-blue);
-            transform: translateY(-1px);
+        }
+
+        /* --- LEVEL 2: INTERACTIVE CROSSWORD --- */
+        .crossword-layout {
+            display: grid;
+            grid-template-columns: minmax(340px, 1.15fr) minmax(290px, 0.85fr);
+            gap: 20px;
+            width: 100%;
+            margin-top: 16px;
+            align-items: start;
+        }
+
+        .cw-board-panel {
+            background: white;
+            border: 2px solid #cfd8dc;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cw-grid {
+            display: grid;
+            grid-template-columns: repeat(15, 30px);
+            grid-template-rows: repeat(17, 30px);
+            gap: 2px;
+            background: #1b2631;
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .cw-cell {
+            width: 30px;
+            height: 30px;
+            position: relative;
+            box-sizing: border-box;
+            border-radius: 3px;
+        }
+
+        .cw-cell.blocked {
+            background: #1b2631;
+        }
+
+        .cw-cell.active-cell {
+            background: #ffffff;
+            border: 1px solid #b0bec5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #1b4f72;
+            cursor: pointer;
+        }
+
+        .cw-cell.active-cell.in-word {
+            background: #e3f2fd;
+            border-color: #2980b9;
+        }
+
+        .cw-cell.active-cell.cursor-cell {
+            background: #fff8e1;
+            border: 2px solid #f39c12;
+        }
+
+        .cw-cell.active-cell.locked-cell {
+            background: #d5f5e3;
+            border-color: #27ae60;
+            color: #145a32;
+        }
+
+        .cw-cell.active-cell.wrong-cell {
+            background: #fadbd8;
+            border-color: #e74c3c;
+            color: #922b21;
+        }
+
+        .cw-cell.word-break-right {
+            border-right: 4px solid #1b4f72 !important;
+        }
+
+        .cw-cell.word-break-bottom {
+            border-bottom: 4px solid #1b4f72 !important;
+        }
+
+        .cw-num {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: 0.56rem;
+            font-weight: 800;
+            color: #34495e;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .cw-active-prompt {
+            width: 100%;
+            margin-top: 12px;
+            background: #eaf2f8;
+            border: 2px solid var(--light-blue);
+            border-radius: 10px;
+            padding: 10px 14px;
+            box-sizing: border-box;
+            text-align: left;
+            font-size: 0.92rem;
+            line-height: 1.4;
+        }
+
+        .cw-status-msg {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            min-height: 20px;
+            color: var(--accent-blue);
+        }
+
+        .cw-controls-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .cw-btn {
+            margin-top: 0;
+            padding: 9px 14px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .cw-btn:hover {
+            background: #154360;
+        }
+
+        .cw-btn.submit-btn {
+            background: #27ae60;
+        }
+
+        .cw-btn.submit-btn:hover {
+            background: #219653;
+        }
+
+        .cw-keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: center;
+            margin-top: 10px;
+            max-width: 470px;
+        }
+
+        .cw-key {
+            margin-top: 0;
+            padding: 7px 9px;
+            min-width: 31px;
+            font-size: 0.82rem;
+            background: #ecf0f1;
+            color: #2c3e50;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            box-shadow: none;
+        }
+
+        .cw-key:hover {
+            background: #d5dbdb;
+        }
+
+        .cw-clues-panel {
+            background: white;
+            border: 2px solid #cfd8dc;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-sizing: border-box;
+        }
+
+        .cw-clue-btn {
+            margin-top: 0;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            background: #f8fafc;
+            color: #2c3e50;
+            border: 2px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.35;
+            box-shadow: none;
+        }
+
+        .cw-clue-btn:hover {
+            background: #eef5fa;
+            border-color: var(--light-blue);
+        }
+
+        .cw-clue-btn.selected {
+            background: #e3f2fd;
+            border-color: var(--accent-blue);
+        }
+
+        .cw-clue-btn.solved {
+            background: #d5f5e3;
+            border-color: #27ae60;
+            color: #145a32;
+        }
+
+        /* --- LEVEL 3: TETRIS WORD & LETTER BLOCKS --- */
+        .tetris-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 14px;
+        }
+
+        .tetris-clue-banner {
+            width: 100%;
+            background: white;
+            border: 3px solid var(--accent-blue);
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            margin-bottom: 12px;
+        }
+
+        .tetris-clue-label {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--light-blue);
+        }
+
+        .tetris-clue-text {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-top: 4px;
+        }
+
+        .tetris-status-bar {
+            min-height: 22px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: var(--accent-blue);
+        }
+
+        .tetris-stage {
+            background: #17202a;
+            padding: 10px;
+            border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 780px;
+            box-sizing: border-box;
+        }
+
+        .tetris-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(10, 48px);
+            gap: 3px;
+            width: 100%;
+            background: #0f161e;
+            padding: 4px;
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+
+        .t-cell {
+            border-radius: 5px;
+            background: #1c2833;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.70rem;
+            color: white;
+            text-align: center;
+            padding: 3px;
+            box-sizing: border-box;
+            border: 1px solid #253444;
+            overflow: hidden;
+            overflow-wrap: break-word;
+            line-height: 1.1;
+        }
+
+        .t-cell.col-beam {
+            background: #223548;
+            border-color: #345675;
+        }
+
+        .t-cell.ghost {
+            border: 2px dashed rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .t-cell.active-core {
+            background: #f39c12;
+            color: #1b2631;
+            border: 2px solid #fff3cd;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.55);
+            font-size: 0.73rem;
+            line-height: 1.12;
+        }
+
+        .t-cell.locked-0 { background: #689f38; border-color: #aed581; }
+        .t-cell.locked-1 { background: #0288d1; border-color: #81d4fa; }
+        .t-cell.locked-2 { background: #ef6c00; border-color: #ffcc80; }
+        .t-cell.locked-3 { background: #7cb342; border-color: #c5e1a5; }
+        .t-cell.locked-4 { background: #0097a7; border-color: #80deea; }
+        .t-cell.locked-5 { background: #d84315; border-color: #ffab91; }
+        .t-cell.locked-rubble { background: #566573; border-color: #808b96; color: #d5d8dc; }
+
+        .tetris-bins {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .t-bin {
+            padding: 8px 4px;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #1b2631;
+            line-height: 1.15;
+            border: 2px solid transparent;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 52px;
+            overflow-wrap: break-word;
+        }
+
+        .t-bin.bin-0 { background: #dcedc8; border-color: #8bc34a; }
+        .t-bin.bin-1 { background: #b3e5fc; border-color: #03a9f4; }
+        .t-bin.bin-2 { background: #ffe0b2; border-color: #ff9800; }
+        .t-bin.bin-3 { background: #e6ee9c; border-color: #9e9d24; }
+        .t-bin.bin-4 { background: #b2ebf2; border-color: #00acc1; }
+        .t-bin.bin-5 { background: #ffccbc; border-color: #ff7043; }
+
+        .t-bin.bin-targeted {
+            box-shadow: 0 0 0 3px #f1c40f;
+            background: #fffde7;
+        }
+
+        .tetris-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .t-ctrl-btn {
+            margin-top: 0;
+            padding: 10px 15px;
+            font-size: 0.92rem;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .t-ctrl-btn:hover {
+            background: #154360;
+        }
+
+        .t-ctrl-btn.drop-btn {
+            background: #27ae60;
+        }
+
+        .t-ctrl-btn.drop-btn:hover {
+            background: #219653;
+        }
+
+        .tetris-legend {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #455a64;
+            text-align: center;
+        }
+
+        @media (max-width: 820px) {
+            .crossword-layout {
+                grid-template-columns: 1fr;
+            }
+            .cw-grid {
+                grid-template-columns: repeat(15, 22px);
+                grid-template-rows: repeat(17, 22px);
+            }
+            .cw-cell {
+                width: 22px;
+                height: 22px;
+                font-size: 0.78rem;
+            }
         }
 
         @media (max-width: 768px) {
@@ -340,6 +737,12 @@
                 width: 175px;
                 font-size: 0.80rem;
                 padding: 10px;
+            }
+            .t-cell {
+                font-size: 0.60rem;
+            }
+            .t-bin {
+                font-size: 0.62rem;
             }
         }
     </style>
@@ -368,7 +771,7 @@
             <div class="stats">Progress: <span id="score">0</span> / <span id="total">0</span></div>
         </div>
 
-        <div id="biomes-area"></div>
+        <div id="biomes-area" style="width: 100%;"></div>
     </div>
 
     <!-- NEXT LEVEL SCREEN -->
@@ -380,7 +783,7 @@
     <!-- FAIL SCREEN -->
     <div id="fail-screen" class="screen-overlay">
         <h1 style="color: var(--error-red); font-size: 2.5rem;">❌ Level Failed!</h1>
-        <p style="font-size: 1.2rem; max-width: 600px;">You reached the mistake limit for this level. Review Chapter 6 Muscular System physiology carefully and try again!</p>
+        <p style="font-size: 1.2rem; max-width: 600px;">You reached the mistake limit or topped out the board for this level. Review Chapter 6 Muscular System physiology carefully and try again!</p>
         <button onclick="retryCurrentLevel()" style="background: var(--error-red);">Retry This Level 🔄</button>
     </div>
 
@@ -430,53 +833,196 @@
                 ]
             },
             2: {
-                title: "Level 2: Microscopic Anatomy & Neuromuscular Excitation",
-                desc: "Sort each ultrastructural component and excitation mechanism into its correct physiological domain.",
+                title: "Level 2: Microscopic Anatomy & Neuromuscular Crossword",
+                desc: "Deduce all 9 hidden physiological terms from the titleless clue buttons (no hints!) and solve the interlocking crossword.",
                 maxMistakes: 4,
-                sectionHeading: "Sarcomere Ultrastructure & Nerve-Muscle Coupling",
-                biomes: [
-                    { id: 'sarcomere', name: 'Sarcomere & Myofilaments', class: 'land', text: '<b>Sarcomere &amp; Myofilaments</b><br>Contractile unit, A/I banding &amp; thick/thin proteins' },
-                    { id: 'membrane', name: 'Membranes & Fiber Organelles', class: 'water', text: '<b>Membranes &amp; Fiber Organelles</b><br>Sarcolemma, sarcoplasmic reticulum &amp; myofibrils' },
-                    { id: 'nmj', name: 'Neuromuscular Junction', class: 'special', text: '<b>Neuromuscular Junction (NMJ)</b><br>Motor unit, synaptic cleft, ACh &amp; action potential' }
-                ],
-                items: [
-                    { text: 'Contractile unit whose aligned bundles form light I and dark A bands', biome: 'sarcomere' },
-                    { text: 'Thick myosin filaments bearing ATPase enzymes and cross-bridge heads', biome: 'sarcomere' },
-                    { text: 'Thin actin filaments that overlap myosin and slide during shortening', biome: 'sarcomere' },
-                    { text: 'Sarcolemma: specialized plasma membrane permeable to Na+ on stimulus', biome: 'membrane' },
-                    { text: 'Sarcoplasmic reticulum: specialized smooth ER inside the muscle fiber', biome: 'membrane' },
-                    { text: 'Myofibrils: parallel bundles of myofilaments filling the elongated fiber', biome: 'membrane' },
-                    { text: 'Motor unit: one motor neuron plus all muscle fibers it stimulates', biome: 'nmj' },
-                    { text: 'Synaptic cleft: interstitial-fluid gap separating nerve and muscle', biome: 'nmj' },
-                    { text: 'Acetylcholine triggers Na+ influx to spark an unstoppable action potential', biome: 'nmj' }
+                isCrossword: true,
+                rows: 17,
+                cols: 15,
+                words: [
+                    {
+                        id: '1D',
+                        num: 1,
+                        dir: 'down',
+                        row: 0,
+                        col: 2,
+                        answer: 'SARCOMERE',
+                        display: 'SARCOMERE',
+                        clue: 'Contractile unit whose aligned bundles form light I and dark A bands.'
+                    },
+                    {
+                        id: '2A',
+                        num: 2,
+                        dir: 'across',
+                        row: 3,
+                        col: 1,
+                        answer: 'ACETYLCHOLINE',
+                        display: 'ACETYLCHOLINE',
+                        clue: 'Chemical messenger released across the nerve-muscle gap to trigger Na+ influx and an unstoppable action potential.'
+                    },
+                    {
+                        id: '3D',
+                        num: 3,
+                        dir: 'down',
+                        row: 2,
+                        col: 5,
+                        answer: 'MYOSIN',
+                        display: 'MYOSIN',
+                        clue: 'Thick filament protein bearing energy-splitting enzymes and cross-bridge heads.'
+                    },
+                    {
+                        id: '4D',
+                        num: 4,
+                        dir: 'down',
+                        row: 4,
+                        col: 0,
+                        answer: 'MYOFIBRILS',
+                        display: 'MYOFIBRILS',
+                        clue: 'Parallel bundles of myofilaments filling the elongated muscle fiber.'
+                    },
+                    {
+                        id: '5A',
+                        num: 5,
+                        dir: 'across',
+                        row: 5,
+                        col: 5,
+                        answer: 'SARCOLEMMA',
+                        display: 'SARCOLEMMA',
+                        clue: 'Specialized plasma membrane of a muscle fiber permeable to Na+ on stimulus.'
+                    },
+                    {
+                        id: '6D',
+                        num: 6,
+                        dir: 'down',
+                        row: 5,
+                        col: 12,
+                        answer: 'MOTORUNIT',
+                        display: 'MOTOR UNIT',
+                        wordBreakAfterIdx: 4,
+                        clue: 'One motor neuron plus all muscle fibers it stimulates (2 words).'
+                    },
+                    {
+                        id: '7D',
+                        num: 7,
+                        dir: 'down',
+                        row: 5,
+                        col: 14,
+                        answer: 'ACTIN',
+                        display: 'ACTIN',
+                        clue: 'Thin filament protein that overlaps thick filaments and slides during shortening.'
+                    },
+                    {
+                        id: '8A',
+                        num: 8,
+                        dir: 'across',
+                        row: 13,
+                        col: 0,
+                        answer: 'SYNAPTICCLEFT',
+                        display: 'SYNAPTIC CLEFT',
+                        wordBreakAfterIdx: 7,
+                        clue: 'Interstitial-fluid gap separating nerve and muscle (2 words).'
+                    },
+                    {
+                        id: '9D',
+                        num: 9,
+                        dir: 'down',
+                        row: 11,
+                        col: 4,
+                        answer: 'ATPASE',
+                        display: 'ATPASE',
+                        clue: 'Enzyme carried on thick filament heads that breaks down cellular fuel to power cross-bridge cycling.'
+                    }
                 ]
             },
             3: {
-                title: "Level 3: Contraction Mechanics, Movements, Roles & Naming",
-                desc: "Match all 12 physiological principles across the 6 functional zones (scroll smoothly as needed).",
+                title: "Level 3: Kinesiology Tetri-Drop — Phrase & Category Challenge",
+                desc: "Move each falling phrase block left or right and drop it into its matching physiological category column at the bottom!",
                 maxMistakes: 4,
-                sectionHeading: "Contraction Physiology, Kinesiology & Nomenclature",
-                biomes: [
-                    { id: 'sliding_tone', name: 'Cross-Bridges, Tetanus & Tone', class: 'land', text: '<b>Cross-Bridges, Tetanus &amp; Tone</b><br>Sliding filament cycling, graded force &amp; involuntary tone' },
-                    { id: 'iso_attach', name: 'Isotonic/Isometric & Attachments', class: 'water', text: '<b>Contraction Types &amp; Attachments</b><br>Shortening vs. tension; proximal origin vs. distal insertion' },
-                    { id: 'angular', name: 'Flexion, Extension & Rotation', class: 'special', text: '<b>Angular &amp; Axial Movements</b><br>Joint angle changes and longitudinal-axis rotation' },
-                    { id: 'planes', name: 'Abduction, Adduction & Circumduction', class: 'land', text: '<b>Midline &amp; Cone Movements</b><br>Moving away/toward midline and circular distal motion' },
-                    { id: 'roles', name: 'Functional Muscle Roles', class: 'water', text: '<b>Functional Muscle Roles</b><br>Prime mover, antagonist &amp; stabilizing synergist' },
-                    { id: 'naming', name: 'Skeletal Muscle Naming Criteria', class: 'special', text: '<b>Muscle Naming Criteria</b><br>Direction, size, shape, origins, location &amp; action' }
+                isTetris: true,
+                columns: [
+                    { name: 'Cross-Bridges, Tetanus & Tone', short: 'Cross-Bridges, Tetanus & Tone' },
+                    { name: 'Isotonic, Isometric & Attachments', short: 'Isotonic, Isometric & Attachments' },
+                    { name: 'Flexion, Extension & Rotation', short: 'Flexion, Extension & Rotation' },
+                    { name: 'Abduction, Adduction & Circumduction', short: 'Abduction, Adduction & Circumduction' },
+                    { name: 'Functional Muscle Roles', short: 'Functional Muscle Roles' },
+                    { name: 'Muscle Naming Criteria', short: 'Muscle Naming Criteria' }
                 ],
                 items: [
-                    { text: 'Myosin heads bind successive actin sites, sliding filaments to shorten fiber', biome: 'sliding_tone' },
-                    { text: 'Fibers obey all-or-none, but rapid stimuli cause tetanus; partial activity gives tone', biome: 'sliding_tone' },
-                    { text: 'Isotonic shortens muscle via sliding; isometric raises tension without shortening', biome: 'iso_attach' },
-                    { text: 'Origin anchors proximal bone; insertion pulls the movable distal bone', biome: 'iso_attach' },
-                    { text: 'Flexion narrows joint angle; extension reverses flexion to straighten joint', biome: 'angular' },
-                    { text: 'Rotation pivots a bone around its longitudinal axis (e.g., shaking head "no")', biome: 'angular' },
-                    { text: 'Abduction moves a limb away from midline; adduction returns it toward midline', biome: 'planes' },
-                    { text: 'Circumduction keeps proximal end still while distal end traces a cone circle', biome: 'planes' },
-                    { text: 'Prime mover performs major action; antagonist opposes or reverses that action', biome: 'roles' },
-                    { text: 'Synergist aids the prime mover and stabilizes by preventing unwanted rotation', biome: 'roles' },
-                    { text: 'Named by direction (rectus), size (maximus), shape (deltoid), or heads (triceps)', biome: 'naming' },
-                    { text: 'Named by bone site (sterno-, temporalis) or motion (flexor, extensor)', biome: 'naming' }
+                    // Tier 1 (Easy Warm-Up — direct category matches)
+                    {
+                        tier: 1,
+                        clue: 'Flexion bends a joint (narrows the angle); extension straightens it back out.',
+                        badge: 'Flexion & Extension',
+                        biome: 2
+                    },
+                    {
+                        tier: 1,
+                        clue: 'Abduction moves a limb away from the midline; adduction pulls it back.',
+                        badge: 'Abduction & Adduction',
+                        biome: 3
+                    },
+                    {
+                        tier: 1,
+                        clue: 'Rapid stimuli fuse twitches into tetanus; partial firing keeps muscle tone.',
+                        badge: 'Tetanus & Tone',
+                        biome: 0
+                    },
+                    {
+                        tier: 1,
+                        clue: 'Isotonic shortens the muscle; isometric builds tension without shortening.',
+                        badge: 'Isotonic & Isometric',
+                        biome: 1
+                    },
+                    // Tier 2 (Medium)
+                    {
+                        tier: 2,
+                        clue: 'Prime mover creates the main movement; antagonist opposes or reverses it.',
+                        badge: 'Prime & Antagonist',
+                        biome: 4
+                    },
+                    {
+                        tier: 2,
+                        clue: 'Muscles named by fiber direction (rectus), size (maximus), or shape (deltoid).',
+                        badge: 'Direction, Size & Shape',
+                        biome: 5
+                    },
+                    {
+                        tier: 2,
+                        clue: 'Myosin heads bind actin sites and slide filaments to shorten the fiber.',
+                        badge: 'Sliding Filaments',
+                        biome: 0
+                    },
+                    {
+                        tier: 2,
+                        clue: 'Origin anchors the fixed proximal bone; insertion pulls the movable distal bone.',
+                        badge: 'Origin & Insertion',
+                        biome: 1
+                    },
+                    // Tier 3 (Challenge)
+                    {
+                        tier: 3,
+                        clue: 'Pivots a bone around its longitudinal axis, like shaking your head "no".',
+                        badge: 'Bone Rotation',
+                        biome: 2
+                    },
+                    {
+                        tier: 3,
+                        clue: 'Proximal end stays still while the distal end traces a wide cone-shaped circle.',
+                        badge: 'Cone Circle',
+                        biome: 3
+                    },
+                    {
+                        tier: 3,
+                        clue: 'Aids the prime mover and stabilizes joints by preventing unwanted rotation.',
+                        badge: 'Stabilizer Helper',
+                        biome: 4
+                    },
+                    {
+                        tier: 3,
+                        clue: 'Muscles named by nearby bone location (temporalis) or motion (flexor, extensor).',
+                        badge: 'Bone Site & Motion',
+                        biome: 5
+                    }
                 ]
             },
             4: {
@@ -698,6 +1244,29 @@
         let levelStartTime = 0;
         let gameStartTime = 0;
 
+        // Level 2 & 3 runtime states + cleanup handles
+        let cwState = null;
+        let tetrisState = null;
+        let levelKeyHandler = null;
+        let tetrisInterval = null;
+
+        function cleanupLevelRuntime() {
+            if (tetrisInterval) {
+                clearTimeout(tetrisInterval);
+                tetrisInterval = null;
+            }
+            if (levelKeyHandler) {
+                window.removeEventListener('keydown', levelKeyHandler);
+                levelKeyHandler = null;
+            }
+            if (scrollInterval) {
+                clearInterval(scrollInterval);
+                scrollInterval = null;
+            }
+            cwState = null;
+            tetrisState = null;
+        }
+
         function formatTimeMinutes(totalSecs) {
             const m = Math.floor(totalSecs / 60);
             const s = totalSecs % 60;
@@ -726,28 +1295,46 @@
             startLevel(currentLevel);
         }
 
+        function getLevelTotal(lvl) {
+            const d = levelData[lvl];
+            if (d.isQuiz) return d.data.questions.length;
+            if (d.isCrossword) return d.words.length;
+            return d.items.length;
+        }
+
         function startLevel(lvl) {
+            cleanupLevelRuntime();
             document.getElementById('next-level-screen').style.display = 'none';
             document.getElementById('fail-screen').style.display = 'none';
-            
+
             currentLevel = lvl;
             score = 0;
             mistakes = 0;
             currentMaxMistakes = levelData[lvl].maxMistakes;
             levelTrials[lvl]++;
             levelStartTime = Date.now();
-            
+
             document.getElementById('mistake-counter').innerText = `Mistakes: 0 / ${currentMaxMistakes}`;
             document.getElementById('level-title').innerText = levelData[lvl].title;
             document.getElementById('level-desc').innerHTML = levelData[lvl].desc;
             document.getElementById('score').innerText = "0";
-            document.getElementById('total').innerText = levelData[lvl].isQuiz ? levelData[lvl].data.questions.length : levelData[lvl].items.length;
+            document.getElementById('total').innerText = getLevelTotal(lvl);
 
             document.getElementById('biomes-area').innerHTML = "";
             document.getElementById('lane-orbit').innerHTML = "";
             document.querySelectorAll('.item').forEach(item => item.remove());
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (levelData[lvl].isCrossword) {
+                renderCrosswordLevel(lvl);
+                return;
+            }
+
+            if (levelData[lvl].isTetris) {
+                renderTetrisLevel(lvl);
+                return;
+            }
 
             if (levelData[lvl].isQuiz) {
                 renderQuiz(lvl);
@@ -763,11 +1350,11 @@
                 zone.innerHTML = b.text;
                 grid.appendChild(zone);
             });
-            
+
             const title = document.createElement('div');
             title.className = 'section-title';
             title.innerText = levelData[lvl].sectionHeading;
-            
+
             document.getElementById('biomes-area').appendChild(title);
             document.getElementById('biomes-area').appendChild(grid);
 
@@ -775,10 +1362,688 @@
             spawnItems(shuffledItems);
         }
 
+        // ============================================================
+        // LEVEL 2: INTERACTIVE CROSSWORD (HIDDEN TITLES, NO CLUES)
+        // ============================================================
+        function renderCrosswordLevel(lvl) {
+            const cfg = levelData[lvl];
+            const area = document.getElementById('biomes-area');
+
+            // Build cell map
+            const gridMap = Array.from({ length: cfg.rows }, () =>
+                Array.from({ length: cfg.cols }, () => null)
+            );
+
+            const wordCells = {};
+            cfg.words.forEach(w => {
+                wordCells[w.id] = [];
+                for (let i = 0; i < w.answer.length; i++) {
+                    const r = w.dir === 'across' ? w.row : w.row + i;
+                    const c = w.dir === 'across' ? w.col + i : w.col;
+                    if (!gridMap[r][c]) {
+                        gridMap[r][c] = {
+                            r, c,
+                            solution: w.answer[i],
+                            letter: '',
+                            locked: false,
+                            wrong: false,
+                            num: i === 0 ? w.num : null,
+                            wordIds: [w.id],
+                            breakRight: false,
+                            breakBottom: false
+                        };
+                    } else {
+                        gridMap[r][c].wordIds.push(w.id);
+                        if (i === 0 && !gridMap[r][c].num) {
+                            gridMap[r][c].num = w.num;
+                        }
+                    }
+                    if (w.wordBreakAfterIdx !== undefined && i === w.wordBreakAfterIdx) {
+                        if (w.dir === 'across') gridMap[r][c].breakRight = true;
+                        else gridMap[r][c].breakBottom = true;
+                    }
+                    wordCells[w.id].push({ r, c });
+                }
+            });
+
+            cwState = {
+                cfg,
+                gridMap,
+                wordCells,
+                solved: {},
+                activeWordId: cfg.words[0].id,
+                cursorIdx: 0,
+                statusText: 'Select any clue button (no titles given!) and type or use the keypad.'
+            };
+
+            const layout = document.createElement('div');
+            layout.className = 'crossword-layout';
+            layout.innerHTML = `
+                <div class="cw-board-panel">
+                    <div id="cw-grid" class="cw-grid"></div>
+                    <div id="cw-active-prompt" class="cw-active-prompt"></div>
+                    <div id="cw-status-msg" class="cw-status-msg"></div>
+                    <div class="cw-controls-row">
+                        <button type="button" class="cw-btn" onclick="cwBackspace()">⌫ Backspace</button>
+                        <button type="button" class="cw-btn" onclick="cwClearActiveWord()">Clear Word</button>
+                        <button type="button" class="cw-btn submit-btn" onclick="cwSubmitActiveWord()">Check Word ↵</button>
+                    </div>
+                    <div id="cw-keyboard" class="cw-keyboard"></div>
+                </div>
+                <div class="cw-clues-panel" id="cw-clues-panel">
+                    <div style="font-weight:800; color:var(--accent-blue); font-size:1.05rem; margin-bottom:2px;">
+                        Hidden-Term Clue Cards (No Titles / No Hints)
+                    </div>
+                </div>
+            `;
+            area.appendChild(layout);
+
+            // Render static on-screen A-Z keyboard
+            const kb = document.getElementById('cw-keyboard');
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cw-key';
+                b.innerText = ch;
+                b.onclick = () => cwInputLetter(ch);
+                kb.appendChild(b);
+            });
+
+            // Build clue buttons (titles completely hidden!)
+            const cluesPanel = document.getElementById('cw-clues-panel');
+            cfg.words.forEach(w => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `cw-clue-${w.id}`;
+                btn.className = 'cw-clue-btn';
+                btn.onclick = () => cwSelectWord(w.id);
+                cluesPanel.appendChild(btn);
+            });
+
+            levelKeyHandler = (e) => {
+                if (currentLevel !== 2 || !cwState) return;
+                if (document.getElementById('fail-screen').style.display === 'flex') return;
+                if (document.getElementById('next-level-screen').style.display === 'flex') return;
+
+                if (/^[a-zA-Z]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    e.preventDefault();
+                    cwInputLetter(e.key.toUpperCase());
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    cwBackspace();
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    cwSubmitActiveWord();
+                } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    cwStepCursor(1);
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    cwStepCursor(-1);
+                }
+            };
+            window.addEventListener('keydown', levelKeyHandler);
+
+            cwRender();
+        }
+
+        function cwSelectWord(wordId) {
+            if (!cwState) return;
+            cwState.activeWordId = wordId;
+            const cells = cwState.wordCells[wordId];
+            let firstOpen = cells.findIndex(({ r, c }) => !cwState.gridMap[r][c].locked && !cwState.gridMap[r][c].letter);
+            if (firstOpen === -1) {
+                firstOpen = cells.findIndex(({ r, c }) => !cwState.gridMap[r][c].locked);
+            }
+            cwState.cursorIdx = firstOpen === -1 ? 0 : firstOpen;
+            cwState.statusText = '';
+            cwRender();
+        }
+
+        function cwClickCell(r, c) {
+            if (!cwState) return;
+            const cell = cwState.gridMap[r][c];
+            if (!cell) return;
+
+            let targetWordId = cwState.activeWordId;
+            if (!cell.wordIds.includes(targetWordId)) {
+                const unsolved = cell.wordIds.find(id => !cwState.solved[id]);
+                targetWordId = unsolved || cell.wordIds[0];
+            } else if (cell.wordIds.length > 1) {
+                // Toggle direction when clicking an intersection cell again
+                const other = cell.wordIds.find(id => id !== targetWordId && !cwState.solved[id]);
+                if (other) targetWordId = other;
+            }
+
+            cwState.activeWordId = targetWordId;
+            const idx = cwState.wordCells[targetWordId].findIndex(pos => pos.r === r && pos.c === c);
+            cwState.cursorIdx = idx >= 0 ? idx : 0;
+            cwState.statusText = '';
+            cwRender();
+        }
+
+        function cwStepCursor(delta) {
+            if (!cwState) return;
+            const cells = cwState.wordCells[cwState.activeWordId];
+            const next = cwState.cursorIdx + delta;
+            if (next >= 0 && next < cells.length) {
+                cwState.cursorIdx = next;
+                cwRender();
+            }
+        }
+
+        function cwInputLetter(ch) {
+            if (!cwState || cwState.solved[cwState.activeWordId]) return;
+            const cells = cwState.wordCells[cwState.activeWordId];
+            let idx = cwState.cursorIdx;
+
+            if (cwState.gridMap[cells[idx].r][cells[idx].c].locked) {
+                const nextUnlocked = cells.findIndex((pos, i) => i >= idx && !cwState.gridMap[pos.r][pos.c].locked);
+                if (nextUnlocked === -1) return;
+                idx = nextUnlocked;
+            }
+
+            const pos = cells[idx];
+            const cell = cwState.gridMap[pos.r][pos.c];
+            cell.letter = ch;
+            cell.wrong = false;
+
+            // Advance cursor to next unlocked empty cell, or next unlocked cell
+            let nextIdx = cells.findIndex((p, i) => i > idx && !cwState.gridMap[p.r][p.c].locked && !cwState.gridMap[p.r][p.c].letter);
+            if (nextIdx === -1) {
+                nextIdx = cells.findIndex((p, i) => i > idx && !cwState.gridMap[p.r][p.c].locked);
+            }
+            if (nextIdx !== -1) {
+                cwState.cursorIdx = nextIdx;
+            }
+            cwState.statusText = '';
+            cwRender();
+        }
+
+        function cwBackspace() {
+            if (!cwState || cwState.solved[cwState.activeWordId]) return;
+            const cells = cwState.wordCells[cwState.activeWordId];
+            let idx = cwState.cursorIdx;
+            const currCell = cwState.gridMap[cells[idx].r][cells[idx].c];
+
+            if (!currCell.locked && currCell.letter) {
+                currCell.letter = '';
+                currCell.wrong = false;
+            } else {
+                for (let i = idx - 1; i >= 0; i--) {
+                    const prev = cwState.gridMap[cells[i].r][cells[i].c];
+                    if (!prev.locked) {
+                        prev.letter = '';
+                        prev.wrong = false;
+                        cwState.cursorIdx = i;
+                        break;
+                    }
+                }
+            }
+            cwState.statusText = '';
+            cwRender();
+        }
+
+        function cwClearActiveWord() {
+            if (!cwState || cwState.solved[cwState.activeWordId]) return;
+            const cells = cwState.wordCells[cwState.activeWordId];
+            cells.forEach(({ r, c }) => {
+                const cell = cwState.gridMap[r][c];
+                if (!cell.locked) {
+                    cell.letter = '';
+                    cell.wrong = false;
+                }
+            });
+            const firstUnlocked = cells.findIndex(({ r, c }) => !cwState.gridMap[r][c].locked);
+            cwState.cursorIdx = firstUnlocked >= 0 ? firstUnlocked : 0;
+            cwState.statusText = '';
+            cwRender();
+        }
+
+        function cwSubmitActiveWord() {
+            if (!cwState) return;
+            const wId = cwState.activeWordId;
+            if (cwState.solved[wId]) return;
+
+            const wordObj = cwState.cfg.words.find(w => w.id === wId);
+            const cells = cwState.wordCells[wId];
+
+            const emptyIdx = cells.findIndex(({ r, c }) => !cwState.gridMap[r][c].letter);
+            if (emptyIdx !== -1) {
+                cwState.cursorIdx = emptyIdx;
+                cwState.statusText = 'Fill every square in this word before checking!';
+                cwRender();
+                return;
+            }
+
+            const guess = cells.map(({ r, c }) => cwState.gridMap[r][c].letter).join('');
+            if (guess === wordObj.answer) {
+                cwState.solved[wId] = true;
+                cells.forEach(({ r, c }) => {
+                    cwState.gridMap[r][c].locked = true;
+                    cwState.gridMap[r][c].wrong = false;
+                });
+                score++;
+                document.getElementById('score').innerText = score;
+                cwState.statusText = `✅ Correct: ${wordObj.display}!`;
+
+                if (score === cwState.cfg.words.length) {
+                    levelScores[2] = score;
+                    levelTimes[2] = Math.floor((Date.now() - levelStartTime) / 1000);
+                    completedLevels[2] = true;
+                    cwRender();
+                    setTimeout(() => handleLevelCompletion(), 350);
+                    return;
+                }
+
+                // Auto-select next unsolved word
+                const nextWord = cwState.cfg.words.find(w => !cwState.solved[w.id]);
+                if (nextWord) {
+                    cwSelectWord(nextWord.id);
+                    cwState.statusText = `✅ Correct: ${wordObj.display}! Next clue selected.`;
+                }
+                cwRender();
+            } else {
+                mistakes++;
+                document.getElementById('mistake-counter').innerText = `Mistakes: ${mistakes} / ${currentMaxMistakes}`;
+                cells.forEach(({ r, c }) => {
+                    const cell = cwState.gridMap[r][c];
+                    if (!cell.locked) {
+                        cell.wrong = true;
+                    }
+                });
+                cwState.statusText = '❌ Incorrect term or spelling — review the definition and adjust!';
+                cwRender();
+
+                if (mistakes >= currentMaxMistakes) {
+                    setTimeout(() => {
+                        document.getElementById('fail-screen').style.display = 'flex';
+                    }, 300);
+                }
+            }
+        }
+
+        function cwRender() {
+            if (!cwState) return;
+            const { cfg, gridMap, wordCells, activeWordId, cursorIdx, solved } = cwState;
+            const gridEl = document.getElementById('cw-grid');
+            gridEl.innerHTML = '';
+
+            const activeSet = new Set(wordCells[activeWordId].map(p => `${p.r},${p.c}`));
+            const cursorPos = wordCells[activeWordId][cursorIdx];
+
+            for (let r = 0; r < cfg.rows; r++) {
+                for (let c = 0; c < cfg.cols; c++) {
+                    const cell = gridMap[r][c];
+                    const div = document.createElement('div');
+                    if (!cell) {
+                        div.className = 'cw-cell blocked';
+                    } else {
+                        let cls = 'cw-cell active-cell';
+                        if (cell.locked) cls += ' locked-cell';
+                        else if (cell.wrong) cls += ' wrong-cell';
+                        else if (activeSet.has(`${r},${c}`)) cls += ' in-word';
+
+                        if (cursorPos && cursorPos.r === r && cursorPos.c === c && !solved[activeWordId]) {
+                            cls += ' cursor-cell';
+                        }
+                        if (cell.breakRight) cls += ' word-break-right';
+                        if (cell.breakBottom) cls += ' word-break-bottom';
+
+                        div.className = cls;
+                        div.onclick = () => cwClickCell(r, c);
+                        if (cell.num) {
+                            const numSpan = document.createElement('span');
+                            numSpan.className = 'cw-num';
+                            numSpan.innerText = cell.num;
+                            div.appendChild(numSpan);
+                        }
+                        const charSpan = document.createElement('span');
+                        charSpan.innerText = cell.letter;
+                        div.appendChild(charSpan);
+                    }
+                    gridEl.appendChild(div);
+                }
+            }
+
+            // Update active prompt banner (titleless!)
+            const activeWord = cfg.words.find(w => w.id === activeWordId);
+            const dirLabel = activeWord.dir === 'across' ? 'Across' : 'Down';
+            document.getElementById('cw-active-prompt').innerHTML = `
+                <b>#${activeWord.num} ${dirLabel} (${activeWord.answer.length} letters):</b> ${activeWord.clue}
+            `;
+            document.getElementById('cw-status-msg').innerText = cwState.statusText || '';
+
+            // Update clue buttons (titles strictly hidden until solved!)
+            cfg.words.forEach(w => {
+                const btn = document.getElementById(`cw-clue-${w.id}`);
+                if (!btn) return;
+                const d = w.dir === 'across' ? 'Across' : 'Down';
+                let cls = 'cw-clue-btn';
+                if (solved[w.id]) cls += ' solved';
+                else if (w.id === activeWordId) cls += ' selected';
+                btn.className = cls;
+
+                if (solved[w.id]) {
+                    btn.innerHTML = `<b>#${w.num} ${d} — ✅ ${w.display}:</b> ${w.clue}`;
+                } else {
+                    btn.innerHTML = `<b>#${w.num} ${d} (${w.answer.length}):</b> ${w.clue}`;
+                }
+            });
+        }
+
+        // ============================================================
+        // LEVEL 3: TETRIS WORD & LETTER BLOCKS CHALLENGE
+        // ============================================================
+        function renderTetrisLevel(lvl) {
+            const cfg = levelData[lvl];
+            const area = document.getElementById('biomes-area');
+
+            const COLS = 6;
+            const ROWS = 10;
+            const board = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => null));
+            const tier1 = shuffle(cfg.items.filter(it => it.tier === 1));
+            const tier2 = shuffle(cfg.items.filter(it => it.tier === 2));
+            const tier3 = shuffle(cfg.items.filter(it => it.tier === 3));
+            const queue = [...tier1, ...tier2, ...tier3];
+
+            tetrisState = {
+                cfg,
+                COLS,
+                ROWS,
+                board,
+                queue,
+                piece: null,
+                paused: false,
+                statusText: 'Move the falling phrase block left or right to match its category column!'
+            };
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'tetris-wrapper';
+            wrapper.innerHTML = `
+                <div class="tetris-clue-banner">
+                    <div class="tetris-clue-label">Incoming Physiology Block</div>
+                    <div id="tetris-clue-text" class="tetris-clue-text"></div>
+                </div>
+                <div id="tetris-status-bar" class="tetris-status-bar"></div>
+                <div class="tetris-stage">
+                    <div id="tetris-grid" class="tetris-grid"></div>
+                    <div id="tetris-bins" class="tetris-bins">
+                        ${cfg.columns.map((col, idx) => `
+                            <div class="t-bin bin-${idx}" id="t-bin-${idx}">${col.name}</div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="tetris-controls">
+                    <button type="button" class="t-ctrl-btn" onclick="tetrisMove(0, -1)">◀ Left</button>
+                    <button type="button" class="t-ctrl-btn" onclick="tetrisMove(0, 1)">▶ Right</button>
+                    <button type="button" class="t-ctrl-btn" onclick="tetrisMove(1, 0)">▼ Down</button>
+                    <button type="button" class="t-ctrl-btn drop-btn" onclick="tetrisHardDrop()">⏬ Drop Now</button>
+                    <button type="button" class="t-ctrl-btn" id="tetris-pause-btn" onclick="tetrisTogglePause()">⏸ Pause</button>
+                </div>
+                <div class="tetris-legend">
+                    <b>Controls:</b> ← / → Move &nbsp;|&nbsp; ↓ Soft Drop &nbsp;|&nbsp; Spacebar Instant Drop
+                </div>
+            `;
+            area.appendChild(wrapper);
+
+            levelKeyHandler = (e) => {
+                if (currentLevel !== 3 || !tetrisState) return;
+                if (document.getElementById('fail-screen').style.display === 'flex') return;
+                if (document.getElementById('next-level-screen').style.display === 'flex') return;
+
+                if (['ArrowLeft', 'ArrowRight', 'ArrowDown', ' '].includes(e.key)) {
+                    e.preventDefault();
+                }
+                if (tetrisState.paused) return;
+
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') tetrisMove(0, -1);
+                else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') tetrisMove(0, 1);
+                else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') tetrisMove(1, 0);
+                else if (e.key === ' ') tetrisHardDrop();
+            };
+            window.addEventListener('keydown', levelKeyHandler);
+
+            tetrisSpawnNext();
+            const scheduleTetrisTick = () => {
+                if (!tetrisState) return;
+                const tier = tetrisState.piece ? tetrisState.piece.item.tier : 2;
+                const delay = tier === 1 ? 2100 : (tier === 2 ? 1650 : 1350);
+                tetrisInterval = setTimeout(() => {
+                    if (!tetrisState) return;
+                    if (!tetrisState.paused) {
+                        tetrisTick();
+                    }
+                    scheduleTetrisTick();
+                }, delay);
+            };
+            scheduleTetrisTick();
+        }
+
+        function tetrisSpawnNext() {
+            if (!tetrisState) return;
+            if (tetrisState.queue.length === 0) return;
+
+            const item = tetrisState.queue.shift();
+            const cells = [{
+                dr: 0,
+                dc: 0,
+                isCore: true,
+                label: item.badge
+            }];
+
+            // Pick a valid starting column near center
+            const candidates = [2, 3, 1, 4, 0, 5];
+            let spawnPos = null;
+            for (const c of candidates) {
+                if (tetrisFits(0, c, cells)) {
+                    spawnPos = { r: 0, c };
+                    break;
+                }
+            }
+
+            if (!spawnPos) {
+                cleanupLevelRuntime();
+                document.getElementById('fail-screen').style.display = 'flex';
+                return;
+            }
+
+            tetrisState.piece = {
+                item,
+                r: spawnPos.r,
+                c: spawnPos.c,
+                cells
+            };
+            tetrisRender();
+        }
+
+        function tetrisFits(baseR, baseC, cells) {
+            const { ROWS, COLS, board } = tetrisState;
+            for (const cell of cells) {
+                const rr = baseR + cell.dr;
+                const cc = baseC + cell.dc;
+                if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) return false;
+                if (board[rr][cc] !== null) return false;
+            }
+            return true;
+        }
+
+        function tetrisMove(dr, dc) {
+            if (!tetrisState || !tetrisState.piece || tetrisState.paused) return false;
+            const p = tetrisState.piece;
+            if (tetrisFits(p.r + dr, p.c + dc, p.cells)) {
+                p.r += dr;
+                p.c += dc;
+                tetrisRender();
+                return true;
+            } else if (dr > 0) {
+                tetrisLockPiece();
+            }
+            return false;
+        }
+
+        function tetrisHardDrop() {
+            if (!tetrisState || !tetrisState.piece || tetrisState.paused) return;
+            const p = tetrisState.piece;
+            while (tetrisFits(p.r + 1, p.c, p.cells)) {
+                p.r++;
+            }
+            tetrisLockPiece();
+        }
+
+        function tetrisTick() {
+            if (!tetrisState || !tetrisState.piece) return;
+            tetrisMove(1, 0);
+        }
+
+        function tetrisTogglePause() {
+            if (!tetrisState) return;
+            tetrisState.paused = !tetrisState.paused;
+            const btn = document.getElementById('tetris-pause-btn');
+            if (btn) btn.innerText = tetrisState.paused ? '▶ Resume' : '⏸ Pause';
+            tetrisState.statusText = tetrisState.paused ? '⏸ Game Paused' : '▶ Resumed!';
+            tetrisRender();
+        }
+
+        function tetrisLockPiece() {
+            if (!tetrisState || !tetrisState.piece) return;
+            const { board, ROWS, COLS, piece } = tetrisState;
+            const landedCol = piece.c;
+            const isMatch = landedCol === piece.item.biome;
+
+            if (isMatch) {
+                board[piece.r][piece.c] = {
+                    label: piece.item.badge,
+                    cls: `locked-${piece.item.biome}`
+                };
+
+                score++;
+                document.getElementById('score').innerText = score;
+
+                // Clear any completed horizontal rows
+                let clearedCount = 0;
+                for (let r = ROWS - 1; r >= 0; r--) {
+                    if (board[r].every(cell => cell !== null)) {
+                        board.splice(r, 1);
+                        board.unshift(Array.from({ length: COLS }, () => null));
+                        clearedCount++;
+                        r++;
+                    }
+                }
+
+                tetrisState.statusText = clearedCount > 0
+                    ? `⚡ TETRIS LINE CLEAR! (${clearedCount} row${clearedCount > 1 ? 's' : ''} cleared) — Matched ${tetrisState.cfg.columns[landedCol].name}!`
+                    : `✅ Matched into ${tetrisState.cfg.columns[landedCol].name}!`;
+
+                tetrisState.piece = null;
+                tetrisRender();
+
+                if (score === tetrisState.cfg.items.length) {
+                    levelScores[3] = score;
+                    levelTimes[3] = Math.floor((Date.now() - levelStartTime) / 1000);
+                    completedLevels[3] = true;
+                    cleanupLevelRuntime();
+                    setTimeout(() => handleLevelCompletion(), 350);
+                    return;
+                }
+
+                tetrisSpawnNext();
+            } else {
+                // Wrong column: Fatigue Rubble penalty + re-queue missed item
+                mistakes++;
+                document.getElementById('mistake-counter').innerText = `Mistakes: ${mistakes} / ${currentMaxMistakes}`;
+
+                board[piece.r][piece.c] = {
+                    label: '✕',
+                    cls: 'locked-rubble'
+                };
+
+                tetrisState.queue.push(piece.item);
+                tetrisState.statusText = `❌ Wrong column (${tetrisState.cfg.columns[landedCol].name})! Fatigue rubble locked — phrase re-queued.`;
+                tetrisState.piece = null;
+                tetrisRender();
+
+                if (mistakes >= currentMaxMistakes) {
+                    cleanupLevelRuntime();
+                    setTimeout(() => {
+                        document.getElementById('fail-screen').style.display = 'flex';
+                    }, 300);
+                    return;
+                }
+
+                tetrisSpawnNext();
+            }
+        }
+
+        function tetrisRender() {
+            if (!tetrisState) return;
+            const { ROWS, COLS, board, piece, statusText } = tetrisState;
+            const gridEl = document.getElementById('tetris-grid');
+            if (!gridEl) return;
+
+            if (piece) {
+                document.getElementById('tetris-clue-text').innerText = piece.item.clue;
+            }
+            document.getElementById('tetris-status-bar').innerText = statusText || '';
+
+            // Calculate ghost row and target column
+            let ghostR = piece ? piece.r : -1;
+            let targetCol = -1;
+            const activeMap = {};
+            const ghostMap = {};
+
+            if (piece) {
+                while (tetrisFits(ghostR + 1, piece.c, piece.cells)) {
+                    ghostR++;
+                }
+                targetCol = piece.c;
+                ghostMap[`${ghostR},${piece.c}`] = piece.cells[0];
+                activeMap[`${piece.r},${piece.c}`] = piece.cells[0];
+            }
+
+            // Highlight target bin at bottom
+            for (let c = 0; c < COLS; c++) {
+                const binEl = document.getElementById(`t-bin-${c}`);
+                if (binEl) {
+                    if (c === targetCol) binEl.classList.add('bin-targeted');
+                    else binEl.classList.remove('bin-targeted');
+                }
+            }
+
+            gridEl.innerHTML = '';
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const div = document.createElement('div');
+                    const key = `${r},${c}`;
+                    const active = activeMap[key];
+                    const ghost = ghostMap[key];
+                    const locked = board[r][c];
+
+                    if (active) {
+                        div.className = 't-cell active-core';
+                        div.innerText = active.label;
+                    } else if (locked) {
+                        div.className = `t-cell ${locked.cls}`;
+                        div.innerText = locked.label;
+                    } else if (ghost) {
+                        div.className = 't-cell col-beam ghost';
+                    } else if (c === targetCol) {
+                        div.className = 't-cell col-beam';
+                    } else {
+                        div.className = 't-cell';
+                    }
+                    gridEl.appendChild(div);
+                }
+            }
+        }
+
+        // ============================================================
+        // LEVELS 4-8 QUIZ + LEVEL 1 DRAG & DROP
+        // ============================================================
         function renderQuiz(lvl) {
             const area = document.getElementById('biomes-area');
             const quizData = levelData[lvl].data;
-            
+
             const container = document.createElement('div');
             container.style.width = '100%';
             container.style.display = 'flex';
@@ -805,10 +2070,10 @@
         function showQuestion(lvl, qIdx) {
             const qContainer = document.getElementById('quiz-question-container');
             const qData = levelData[lvl].data.questions[qIdx];
-            
+
             const optionsWithIndices = qData.options.map((opt, i) => ({ text: opt, index: i }));
             const shuffledOptions = shuffle([...optionsWithIndices]);
-            
+
             qContainer.innerHTML = `
                 <div style="font-size:1.35rem; font-weight:bold; margin-bottom:18px; color:var(--accent-blue);">
                     Question ${qIdx + 1} of ${levelData[lvl].data.questions.length}: ${qData.q}
@@ -860,30 +2125,29 @@
             const spacing = items.length > 9 ? 118 : 135;
             items.forEach((item, index) => {
                 const el = document.createElement('div');
-                el.className = 'item floating';
+                el.className = 'item';
                 el.innerText = item.text;
                 el.dataset.biome = item.biome;
                 const side = index % 2 === 0 ? 'left' : 'right';
                 const startY = side === 'left' ? 100 : 140;
                 const targetY = startY + (Math.floor(index / 2) * spacing);
-                
-                if (side === 'left') { 
-                    el.style.left = '20px'; 
-                    el.style.right = 'auto'; 
-                } else { 
-                    el.style.right = '20px'; 
-                    el.style.left = 'auto'; 
+
+                if (side === 'left') {
+                    el.style.left = '20px';
+                    el.style.right = 'auto';
+                } else {
+                    el.style.right = '20px';
+                    el.style.left = 'auto';
                 }
-                
+
                 el.dataset.homeSide = side;
                 el.dataset.homeY = targetY;
                 el.style.top = targetY + 'px';
-                el.style.animationDelay = (Math.random() * 4) + 's';
 
                 const grabHandler = (clientX, clientY, pageX, pageY) => {
                     if (el.parentElement && el.parentElement.classList.contains('biome-zone')) return;
                     activeItem = el;
-                    el.classList.remove('floating', 'returning');
+                    el.classList.remove('returning');
                     const rect = el.getBoundingClientRect();
                     offsetX = clientX - rect.left;
                     offsetY = clientY - rect.top;
@@ -914,24 +2178,24 @@
             if (!activeItem) return;
             activeItem.style.left = (pageX - offsetX) + 'px';
             activeItem.style.top = (pageY - offsetY) + 'px';
-            
-            const scrollThreshold = 90; 
+
+            const scrollThreshold = 90;
             const scrollSpeed = 12;
             if (clientY < scrollThreshold) {
                 if (!scrollInterval) scrollInterval = setInterval(() => window.scrollBy(0, -scrollSpeed), 16);
             } else if (clientY > window.innerHeight - scrollThreshold) {
                 if (!scrollInterval) scrollInterval = setInterval(() => window.scrollBy(0, scrollSpeed), 16);
-            } else { 
-                clearInterval(scrollInterval); 
-                scrollInterval = null; 
+            } else {
+                clearInterval(scrollInterval);
+                scrollInterval = null;
             }
 
             document.querySelectorAll('.biome-zone').forEach(zone => {
                 const rect = zone.getBoundingClientRect();
                 if (clientX > rect.left && clientX < rect.right && clientY > rect.top && clientY < rect.bottom) {
                     zone.classList.add('highlight');
-                } else { 
-                    zone.classList.remove('highlight'); 
+                } else {
+                    zone.classList.remove('highlight');
                 }
             });
         };
@@ -967,12 +2231,11 @@
                     document.getElementById('score').innerText = score;
                     item.style.position = 'static';
                     item.style.margin = '6px';
-                    item.style.left = 'auto'; 
-                    item.style.right = 'auto'; 
+                    item.style.left = 'auto';
+                    item.style.right = 'auto';
                     item.style.top = 'auto';
-                    item.classList.remove('floating', 'returning');
-                    item.style.animation = 'none'; 
-                    item.style.cursor = 'default'; 
+                    item.classList.remove('returning');
+                    item.style.cursor = 'default';
                     item.style.pointerEvents = 'auto';
                     zone.appendChild(item);
 
@@ -985,46 +2248,46 @@
                 } else {
                     mistakes++;
                     document.getElementById('mistake-counter').innerText = `Mistakes: ${mistakes} / ${currentMaxMistakes}`;
-                    if (mistakes >= currentMaxMistakes) { 
-                        document.getElementById('fail-screen').style.display = 'flex'; 
-                        return; 
+                    if (mistakes >= currentMaxMistakes) {
+                        document.getElementById('fail-screen').style.display = 'flex';
+                        return;
                     }
                     item.classList.add('wrong');
                     setTimeout(() => {
-                        item.classList.remove('wrong'); 
+                        item.classList.remove('wrong');
                         item.classList.add('returning');
                         const side = item.dataset.homeSide;
-                        if (side === 'left') { 
-                            item.style.right = 'auto'; 
-                            item.style.left = '20px'; 
-                        } else { 
-                            item.style.left = 'auto'; 
-                            item.style.right = '20px'; 
+                        if (side === 'left') {
+                            item.style.right = 'auto';
+                            item.style.left = '20px';
+                        } else {
+                            item.style.left = 'auto';
+                            item.style.right = '20px';
                         }
                         item.style.top = item.dataset.homeY + 'px';
-                        setTimeout(() => { 
-                            item.classList.remove('returning'); 
-                            document.getElementById('lane-orbit').appendChild(item); 
-                            item.style.pointerEvents = 'auto'; 
-                        }, 500);
-                    }, 400);
+                        setTimeout(() => {
+                            item.classList.remove('returning');
+                            document.getElementById('lane-orbit').appendChild(item);
+                            item.style.pointerEvents = 'auto';
+                        }, 420);
+                    }, 360);
                 }
             } else {
                 item.classList.add('returning');
                 const side = item.dataset.homeSide;
-                if (side === 'left') { 
-                    item.style.right = 'auto'; 
-                    item.style.left = '20px'; 
-                } else { 
-                    item.style.left = 'auto'; 
-                    item.style.right = '20px'; 
+                if (side === 'left') {
+                    item.style.right = 'auto';
+                    item.style.left = '20px';
+                } else {
+                    item.style.left = 'auto';
+                    item.style.right = '20px';
                 }
                 item.style.top = item.dataset.homeY + 'px';
-                setTimeout(() => { 
-                    item.classList.remove('returning'); 
-                    document.getElementById('lane-orbit').appendChild(item); 
-                    item.style.pointerEvents = 'auto'; 
-                }, 500);
+                setTimeout(() => {
+                    item.classList.remove('returning');
+                    document.getElementById('lane-orbit').appendChild(item);
+                    item.style.pointerEvents = 'auto';
+                }, 420);
             }
         };
 
@@ -1040,6 +2303,7 @@
         });
 
         function handleLevelCompletion() {
+            cleanupLevelRuntime();
             const nextScreen = document.getElementById('next-level-screen');
             const nextTitle = document.getElementById('next-title');
             const nextContent = document.getElementById('next-content');
@@ -1048,22 +2312,22 @@
                 nextTitle.innerText = "🌟 Level 1 Complete!";
                 nextContent.innerHTML = `
                     <p>Excellent work! You distinguished skeletal, smooth, and cardiac muscle histology and connective tissue wrappings.</p>
-                    <p>Next: Sort the sarcomere filaments, fiber membranes, and neuromuscular junction events.</p>
+                    <p>Next: Solve the <b>Level 2 Crossword Puzzle</b> on sarcomere filaments, fiber membranes, and neuromuscular excitation — with zero term titles or hints in the clues!</p>
                     <p><b style="color: #ffcc80;">Warning: Level 2 allows only 4 mistakes!</b></p>
                     <button onclick="startLevel(2)">Start Level 2 ➡️</button>
                 `;
             } else if (currentLevel === 2) {
                 nextTitle.innerText = "🌟 Level 2 Complete!";
                 nextContent.innerHTML = `
-                    <p>Great job! You mastered sarcomere banding, myosin/actin ultrastructure, and ACh/Na⁺ signaling.</p>
-                    <p>Next: Classify 12 mechanics, movement types, muscle roles, and naming criteria across 6 zones.</p>
+                    <p>Great job! You solved every hidden ultrastructure and neuromuscular term in the crossword.</p>
+                    <p>Next: Play <b>Level 3 Kinesiology Tetri-Drop</b> — move each falling phrase block left or right and drop it into its matching category column at the bottom!</p>
                     <p><b style="color: #ffcc80;">Warning: Level 3 allows only 4 mistakes!</b></p>
                     <button onclick="startLevel(3)">Start Level 3 ➡️</button>
                 `;
             } else if (currentLevel === 3) {
                 nextTitle.innerText = "🌟 Level 3 Complete!";
                 nextContent.innerHTML = `
-                    <p>Outstanding! You organized sliding filament mechanics, kinesiology, and muscle nomenclature.</p>
+                    <p>Outstanding! You mastered sliding filament mechanics, kinesiology, and muscle nomenclature under Tetris pressure.</p>
                     <p>Next: Analyze Lab 6.1 excitation-contraction data, motor unit recruitment, tetanus, and receptor blockade.</p>
                     <p><b style="color: #ffcc80;">Warning: Level 4 allows only 2 mistakes!</b></p>
                     <button onclick="startLevel(4)">Start Level 4 ➡️</button>
@@ -1131,7 +2395,7 @@
             let totalTrialsSum = 0;
 
             for (let lvl in levelData) {
-                totalPossible += levelData[lvl].isQuiz ? levelData[lvl].data.questions.length : levelData[lvl].items.length;
+                totalPossible += getLevelTotal(Number(lvl));
                 totalEarned += levelScores[lvl] || 0;
                 totalTrialsSum += levelTrials[lvl] || 1;
             }
@@ -1151,7 +2415,7 @@
                         <tbody>
             `;
             for (let i = 1; i <= 8; i++) {
-                const possible = levelData[i].isQuiz ? levelData[i].data.questions.length : levelData[i].items.length;
+                const possible = getLevelTotal(i);
                 tableHtml += `
                     <tr style="border-bottom: 1px solid #ddd;">
                         <td style="padding: 6px; text-align: left;">Level ${i}: ${levelData[i].title.split(':')[1] || levelData[i].title}</td>
